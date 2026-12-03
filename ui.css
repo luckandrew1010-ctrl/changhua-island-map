@@ -932,3 +932,152 @@ body[data-theme="night"] .list-row.active {
     display: none;
   }
 }
+
+
+/* ==========================================================================
+   MINNAN & CHAOSHAN TRADITIONAL CRAFT THEME (閩南紅磚燕尾 × 潮汕嵌瓷金漆木雕風格)
+   ========================================================================== */
+body[data-style="minnan"] {
+  --coral: #a6291f;
+  --coral-soft: rgba(166, 41, 31, 0.13);
+  --craft-gold: #c9962b;
+  --craft-teal: #1f6f6b;
+  --ink: #261b16;
+  --cream: #faf1df;
+  --cream-glass: rgba(250, 241, 223, 0.92);
+  --card-surface: rgba(255, 250, 240, 0.84);
+  --input-bg: #fffcf5;
+  --yellow: #f0cf7b;
+  --line: rgba(150, 102, 48, 0.28);
+  --muted: #6e5746;
+  --bg: #dfd0b8;
+  --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+}
+
+body[data-style="minnan"][data-theme="night"] {
+  --coral: #d94e3b;
+  --coral-soft: rgba(217, 78, 59, 0.22);
+  --craft-gold: #eab949;
+  --craft-teal: #4ab3ad;
+  --ink: #f7ebd4;
+  --cream: #181310;
+  --cream-glass: rgba(26, 20, 17, 0.90);
+  --card-surface: rgba(38, 29, 24, 0.86);
+  --input-bg: rgba(33, 25, 20, 0.94);
+  --yellow: #eab949;
+  --line: rgba(234, 185, 73, 0.30);
+  --muted: #c9b497;
+  --bg: #110d0b;
+}
+
+body[data-style="minnan"] #stage {
+  background: radial-gradient(ellipse at 44% 35%, #fdf8ec 0%, #f5e8cf 48%, #dfd0b5 100%);
+}
+
+body[data-style="minnan"][data-theme="night"] #stage {
+  background: radial-gradient(ellipse at 44% 35%, #241b17 0%, #171210 56%, #0d0a09 100%);
+}
+
+/* Traditional Carved Plaque & Gold Inlay Borders */
+body[data-style="minnan"] .brand-card,
+body[data-style="minnan"] .detail-card {
+  border-radius: 8px;
+  border: 1.5px solid var(--craft-gold);
+  box-shadow:
+    inset 0 0 0 3px var(--cream-glass),
+    inset 0 0 0 4px rgba(166, 41, 31, 0.28),
+    0 12px 32px rgba(38, 27, 22, 0.18);
+}
+
+body[data-style="minnan"] .brand-wordmark {
+  font-family: var(--font-serif);
+  font-weight: 900;
+  font-size: 19px;
+  line-height: 1.08;
+  letter-spacing: 0.08em;
+  color: var(--coral);
+}
+
+body[data-style="minnan"] .brand-title,
+body[data-style="minnan"] .sidebar-heading,
+body[data-style="minnan"] .detail-title,
+body[data-style="minnan"] .row-title {
+  font-family: var(--font-serif);
+  letter-spacing: 0.03em;
+}
+
+body[data-style="minnan"] .sidebar {
+  border-left: 2px solid var(--craft-gold);
+  background-image:
+    linear-gradient(90deg, rgba(201, 150, 43, 0.12) 0, rgba(201, 150, 43, 0) 8px),
+    radial-gradient(rgba(166, 41, 31, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 18px 18px;
+}
+
+body[data-style="minnan"] .sidebar-top {
+  border-bottom: 1.5px double rgba(201, 150, 43, 0.45);
+}
+
+/* Traditional Wooden / Lacquer Plaque 3D Labels with Cinnabar Seal Stamp */
+body[data-style="minnan"] .island-label {
+  border-radius: 5px;
+  padding: 4px 10px 4px 6px;
+  font-family: var(--font-serif);
+  background: rgba(252, 245, 230, 0.95);
+  border: 1px solid rgba(180, 128, 42, 0.58);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(166, 41, 31, 0.14),
+    0 4px 12px rgba(38, 27, 22, 0.18);
+  color: #261b16;
+}
+
+body[data-style="minnan"][data-theme="night"] .island-label {
+  background: rgba(28, 21, 17, 0.93);
+  border-color: rgba(234, 185, 73, 0.55);
+  color: #f7ebd4;
+}
+
+body[data-style="minnan"] .island-label-num {
+  border-radius: 3px;
+  background: #a6291f;
+  color: #fff8eb;
+  padding: 1px 5px;
+  border: 1px solid rgba(240, 207, 123, 0.6);
+}
+
+body[data-style="minnan"] .island-label.active {
+  background: #8f2017;
+  color: #fff6e3;
+  border-color: #eab949;
+}
+
+body[data-style="minnan"] .island-label.active .island-label-num {
+  background: #eab949;
+  color: #261b16;
+}
+
+/* Style Switcher Highlight */
+.style-switcher-group .pill-btn.active {
+  background: var(--coral);
+  color: #fffdf8;
+}
+
+body[data-style="minnan"] .cat-pill.active {
+  background: var(--craft-teal);
+  border-color: var(--craft-gold);
+  color: #fffdf8;
+}
+
+body[data-style="minnan"] .tab-btn,
+body[data-style="minnan"] .search-input,
+body[data-style="minnan"] .detail-item,
+body[data-style="minnan"] .detail-voice-bar,
+body[data-style="minnan"] .list-row {
+  border-radius: 6px;
+}
+
+body[data-style="minnan"] .city-log {
+  border-radius: 8px;
+  background: rgba(28, 20, 16, 0.94);
+  border: 1px solid rgba(234, 185, 73, 0.42);
+}

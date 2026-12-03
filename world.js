@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HEX_R, HEX_SPACING, ISLANDS } from './data.js';
-import { buildIslandBase, createMaterialPalette, LANDMARK_BUILDERS } from './landmarks.js';
+import { applyMaterialStyle, buildIslandBase, createMaterialPalette, LANDMARK_BUILDERS } from './landmarks.js';
 
 export function axialToWorld(q, r) {
   const x = HEX_SPACING * Math.sqrt(3) * (q + r / 2);
@@ -16,6 +16,7 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
   const adjacency = new Map();
   const animatedProps = { turntables: [] };
   const viaductCars = [];
+  const styleScopedNodes = [];
 
   ISLANDS.forEach((isl) => {
     islandCenters.set(isl.id, axialToWorld(isl.q, isl.r));
@@ -64,6 +65,9 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
     }
 
     grp.traverse((obj) => {
+      if (obj.userData && obj.userData.styleOnly) {
+        styleScopedNodes.push(obj);
+      }
       if (!obj.isMesh) return;
       obj.userData.islandId = isl.id;
       islandMeshes.push(obj);
@@ -75,9 +79,11 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
     islandGroups.set(isl.id, grp);
   });
 
-  // Build Wooden Canal Bridges connecting all adjacent neighbor islands (dist === 1)
+  // Build Canal Bridges connecting all adjacent neighbor islands (with Gilded Bridge Finials in Minnan mode!)
   const bridgePlankGeos = [];
   const bridgeRailGeos = [];
+  const bridgePostGeos = [];
+  const bridgeCapGeos = [];
   const tmpMat4 = new THREE.Matrix4();
   const tmpQuat = new THREE.Quaternion();
   const oneScale = new THREE.Vector3(1, 1, 1);
@@ -110,6 +116,19 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
         tmpMat4.compose(new THREE.Vector3(mid.x + railOffset.x, railOffset.y, mid.z + railOffset.z), tmpQuat, oneScale);
         rail.applyMatrix4(tmpMat4);
         bridgeRailGeos.push(rail);
+
+        // Carved Bridge Baluster Finial Posts (橋頭望柱與金珠)
+        for (const rx of [-(span * 0.5 + 0.14), span * 0.5 + 0.14]) {
+          const postOff = new THREE.Vector3(rx, 0.32, rz).applyQuaternion(tmpQuat);
+          const post = new THREE.BoxGeometry(0.065, 0.22, 0.065);
+          tmpMat4.compose(new THREE.Vector3(mid.x + postOff.x, postOff.y, mid.z + postOff.z), tmpQuat, oneScale);
+          post.applyMatrix4(tmpMat4);
+          bridgePostGeos.push(post);
+
+          const cap = new THREE.SphereGeometry(0.038, 6, 6);
+          cap.translate(mid.x + postOff.x, postOff.y + 0.13, mid.z + postOff.z);
+          bridgeCapGeos.push(cap);
+        }
       }
     }
   }
@@ -122,8 +141,19 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
     mergedRails.castShadow = true;
     mergedRails.receiveShadow = true;
     root.add(mergedPlanks, mergedRails);
+
+    const minnanBridgeFinials = new THREE.Group();
+    minnanBridgeFinials.userData.styleOnly = 'minnan';
+    const mergedPosts = new THREE.Mesh(mergeGeometries(bridgePostGeos), mats.stoneLight);
+    const mergedCaps = new THREE.Mesh(mergeGeometries(bridgeCapGeos), mats.gold);
+    minnanBridgeFinials.add(mergedPosts, mergedCaps);
+    root.add(minnanBridgeFinials);
+    styleScopedNodes.push(minnanBridgeFinials);
+
     bridgePlankGeos.forEach((g) => g.dispose());
     bridgeRailGeos.forEach((g) => g.dispose());
+    bridgePostGeos.forEach((g) => g.dispose());
+    bridgeCapGeos.forEach((g) => g.dispose());
   }
 
   scene.add(root);
@@ -136,7 +166,7 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
     islandHeights.set(id, box.max.y);
   }
 
-  // Elevated National Freeway No. 1 / Jinma Outer Ring Expressway north-west of the Changhua archipelago
+  // Elevated Outer Ring Viaduct (transforms into Red-Brick Heritage Archway Viaduct in Minnan mode!)
   const viaductCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(-13.8, -0.32, 3.2),
     new THREE.Vector3(-12.2, 1.85, -3.5),
@@ -148,10 +178,10 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
   ]);
 
   const viaductSamples = 84;
-  const roadMat = new THREE.MeshStandardMaterial({ color: '#494d54', roughness: 0.82 });
-  const guardMat = new THREE.MeshStandardMaterial({ color: '#e6dfd5', roughness: 0.7 });
-  const dashMat = new THREE.MeshBasicMaterial({ color: '#fcea8b' });
-  const pierMat = new THREE.MeshStandardMaterial({ color: '#cfc4b6', roughness: 0.85 });
+  const roadMat = new THREE.MeshStandardMaterial({ color: '#45423d', roughness: 0.82 });
+  const guardMat = new THREE.MeshStandardMaterial({ color: '#a82e22', roughness: 0.68 });
+  const dashMat = new THREE.MeshBasicMaterial({ color: '#ebb83b' });
+  const pierMat = new THREE.MeshStandardMaterial({ color: '#9e3426', roughness: 0.82 });
 
   const deckGeos = [];
   const curbGeos = [];
@@ -203,7 +233,7 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
       }
       if (clear) {
         const pierH = mid.y + 0.26;
-        const pier = new THREE.CylinderGeometry(0.14, 0.18, pierH, 8);
+        const pier = new THREE.CylinderGeometry(0.15, 0.20, pierH, 8);
         pier.translate(mid.x, mid.y - pierH * 0.5, mid.z);
         pierGeos.push(pier);
       }
@@ -231,13 +261,13 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
   dashGeos.forEach((g) => g.dispose());
   pierGeos.forEach((g) => g.dispose());
 
-  // Animated Freeway Buses & Cars (castShadow = false to avoid static shadow ghosts)
-  const carColors = ['#db6a41', '#fcea8b', '#3a9ea5', '#4888b8', '#ffffff'];
+  // Animated Freeway Buses & Cars
+  const carColors = ['#b5281d', '#ebb83b', '#1b8a84', '#265fa3', '#faf2e1'];
   const busBodyGeo = new RoundedBoxGeometry(0.20, 0.14, 0.48, 1, 0.02);
   const carBodyGeo = new RoundedBoxGeometry(0.20, 0.11, 0.34, 1, 0.02);
   const busCabGeo = new RoundedBoxGeometry(0.16, 0.07, 0.40, 1, 0.02);
   const carCabGeo = new RoundedBoxGeometry(0.16, 0.07, 0.18, 1, 0.02);
-  const cabMat = new THREE.MeshStandardMaterial({ color: '#f8f8f6', roughness: 0.3 });
+  const cabMat = new THREE.MeshStandardMaterial({ color: '#f8f5ec', roughness: 0.3 });
 
   for (let i = 0; i < 14; i++) {
     const isBus = i % 3 === 0;
@@ -261,9 +291,26 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
     });
   }
 
-  if (renderer) {
-    renderer.shadowMap.needsUpdate = true;
+  function setStyleMode(style) {
+    const isMinnan = style === 'minnan';
+    applyMaterialStyle(mats, style);
+
+    for (const node of styleScopedNodes) {
+      node.visible = node.userData.styleOnly === style;
+    }
+
+    roadMat.color.set(isMinnan ? '#45423d' : '#494d54');
+    guardMat.color.set(isMinnan ? '#a82e22' : '#e6dfd5');
+    dashMat.color.set(isMinnan ? '#ebb83b' : '#fcea8b');
+    pierMat.color.set(isMinnan ? '#9e3426' : '#cfc4b6');
+
+    if (renderer) {
+      renderer.shadowMap.needsUpdate = true;
+    }
   }
+
+  setStyleMode('minnan');
+
   if (onLoaded) {
     queueMicrotask(() => onLoaded(islandHeights));
   }
@@ -274,7 +321,6 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
   const _look = new THREE.Vector3();
 
   function update(dt, elapsed = 0) {
-    // Smooth back-and-forth turntable rotation aligning CK124 steam locomotive with fan stalls!
     for (const turntable of animatedProps.turntables) {
       turntable.rotation.y = Math.sin(elapsed * 0.45) * 0.85 - 0.55;
     }
@@ -305,6 +351,7 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
     islandMeshes,
     islandCenters,
     adjacency,
+    setStyleMode,
     update
   };
 }

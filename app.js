@@ -480,6 +480,31 @@ function resetOverview() {
   flyCameraTo(getOverviewPos(), OVERVIEW_TARGET);
 }
 
+document.querySelectorAll('[data-style-mode]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const mode = btn.dataset.styleMode;
+    document.querySelectorAll('[data-style-mode]').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.body.dataset.style = mode;
+
+    const wordmarkEl = document.getElementById('brand-wordmark');
+    const titleEl = document.getElementById('brand-title');
+    const subEl = document.getElementById('brand-sub');
+    if (mode === 'minnan') {
+      wordmarkEl.innerHTML = '半線<br />古藝島';
+      titleEl.textContent = '彰化古蹟 × 閩潮工藝浮島';
+      subEl.textContent = 'MINNAN & CHAOSHAN CRAFT 3D';
+    } else {
+      wordmarkEl.innerHTML = 'CHANGHUA<br />ISLANDS.';
+      titleEl.textContent = '彰化市古蹟 × 夜市商圈';
+      subEl.textContent = 'HERITAGE & NIGHT MARKET 3D';
+    }
+
+    env.setStyleMode(mode);
+    world.setStyleMode(mode);
+  });
+});
+
 document.querySelectorAll('[data-time]').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('[data-time]').forEach((b) => b.classList.remove('active'));

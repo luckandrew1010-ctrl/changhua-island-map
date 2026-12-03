@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CHANGHUA ISLANDS. 彰化市古蹟夜市商圈浮島｜互動式 3D 地圖</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./ui.css" />
   <script type="importmap">
     {
@@ -14,7 +17,7 @@
     }
   </script>
 </head>
-<body data-theme="day">
+<body data-theme="day" data-style="minnan">
   <div id="app">
     <main id="stage" aria-label="互動式 3D 彰化市六角浮島場景">
       <canvas id="webgl-canvas" aria-label="3D 彰化市浮島畫布"></canvas>
@@ -31,14 +34,23 @@
       <!-- Top-left Brand Banner & Floating Pill Toolbar -->
       <header class="hud-top-left">
         <div class="brand-card">
-          <div class="brand-wordmark">CHANGHUA<br />ISLANDS.</div>
+          <div class="brand-wordmark" id="brand-wordmark">半線<br />古藝島</div>
           <div class="brand-meta">
-            <div class="brand-title">彰化市古蹟 × 夜市商圈</div>
-            <div class="brand-sub">HERITAGE &amp; NIGHT MARKET 3D</div>
+            <div class="brand-title" id="brand-title">彰化古蹟 × 閩潮工藝浮島</div>
+            <div class="brand-sub" id="brand-sub">MINNAN &amp; CHAOSHAN CRAFT 3D</div>
           </div>
         </div>
 
         <div class="toolbar-row">
+          <div class="pill-group style-switcher-group" role="group" aria-label="視覺風格切換">
+            <button class="pill-btn active" data-style-mode="minnan" title="閩南紅磚燕尾 × 潮汕嵌瓷金漆木雕工藝風格">
+              <span class="icon">🏮</span><span>閩潮古藝</span>
+            </button>
+            <button class="pill-btn" data-style-mode="editorial" title="原本的現代暖色陶土雜誌風格">
+              <span class="icon">🧱</span><span>現代暖陶</span>
+            </button>
+          </div>
+
           <div class="pill-group" role="group" aria-label="日夜時段切換">
             <button class="pill-btn" data-time="dawn" title="清晨 06:00">
               <span class="icon">🌅</span><span>清晨</span>
