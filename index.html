@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHANGHUA ISLANDS. 彰化市古蹟夜市商圈浮島｜互動式 3D 地圖</title>
+  <link rel="stylesheet" href="./ui.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body data-theme="day">
+  <div id="app">
+    <main id="stage" aria-label="互動式 3D 彰化市六角浮島場景">
+      <canvas id="webgl-canvas" aria-label="3D 彰化市浮島畫布"></canvas>
+      <div id="labels" aria-hidden="false"></div>
+
+      <!-- Loading & Error Overlay -->
+      <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite">
+        <div class="loading-pill">
+          <span class="loading-spinner" aria-hidden="true"></span>
+          <span id="loading-text">正在構築彰化市 3D 六角浮島地景…</span>
+        </div>
+      </div>
+
+      <!-- Top-left Brand Banner & Floating Pill Toolbar -->
+      <header class="hud-top-left">
+        <div class="brand-card">
+          <div class="brand-wordmark">CHANGHUA<br />ISLANDS.</div>
+          <div class="brand-meta">
+            <div class="brand-title">彰化市古蹟 × 夜市商圈</div>
+            <div class="brand-sub">HERITAGE &amp; NIGHT MARKET 3D</div>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="pill-group" role="group" aria-label="日夜時段切換">
+            <button class="pill-btn" data-time="dawn" title="清晨 06:00">
+              <span class="icon">🌅</span><span>清晨</span>
+            </button>
+            <button class="pill-btn active" data-time="day" title="白天 12:00">
+              <span class="icon">☀️</span><span>白天</span>
+            </button>
+            <button class="pill-btn" data-time="dusk" title="黃昏 18:00">
+              <span class="icon">🌇</span><span>黃昏</span>
+            </button>
+            <button class="pill-btn" data-time="night" title="夜晚 21:00">
+              <span class="icon">🌙</span><span>夜晚</span>
+            </button>
+          </div>
+
+          <div class="pill-group" role="group" aria-label="圖層與模式控制">
+            <button class="pill-btn active" id="btn-labels" title="顯示/隱藏地標名牌">
+              <span class="icon">🏷️</span><span>名牌</span>
+            </button>
+            <button class="pill-btn active" id="btn-couriers" title="顯示/隱藏漫遊人物">
+              <span class="icon">🛍️</span><span>漫遊</span>
+            </button>
+            <button class="pill-btn active" id="btn-flows" title="顯示/隱藏動線弧線">
+              <span class="icon">🔗</span><span>動線</span>
+            </button>
+            <button class="pill-btn" id="btn-pause" title="暫停/繼續模擬">
+              <span class="icon">⏸</span><span>暫停</span>
+            </button>
+            <button class="pill-btn" id="btn-aerial" title="切換鳥瞰視角">
+              <span class="icon">🦅</span><span>鳥瞰</span>
+            </button>
+            <button class="pill-btn" id="btn-log" title="開啟/關閉半線城市日誌">
+              <span class="icon">📋</span><span>日誌</span>
+            </button>
+            <button class="pill-btn" id="btn-bgm" title="播放/暫停城市背景配樂">
+              <span class="icon">🎵</span><span>配樂</span>
+            </button>
+            <button class="pill-btn active" id="btn-voice" title="切換點選地標時的語音導覽">
+              <span class="icon">🔊</span><span>語音</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Top-right Quick Actions -->
+      <div class="hud-top-right">
+        <button class="quick-btn" id="btn-overview" title="回到全景視角 (Esc)">
+          <span>↗</span><span>全景</span>
+        </button>
+      </div>
+
+      <!-- Left Floating Detail Drawer -->
+      <article id="detail-card" class="detail-card hidden" aria-live="polite" inert>
+        <div class="detail-header">
+          <div>
+            <div class="detail-eyebrow" id="detail-eyebrow">SPOT 01</div>
+            <h2 class="detail-title" id="detail-title">八卦山大佛風景區</h2>
+            <p class="detail-subtitle" id="detail-subtitle">卦山里・八卦山麓</p>
+          </div>
+          <button class="close-btn" id="btn-close-detail" aria-label="關閉詳情">✕</button>
+        </div>
+        <div class="detail-voice-bar" id="detail-voice-bar">
+          <button type="button" class="voice-play-btn" id="btn-speak-now">🔊 播放語音導覽</button>
+          <span class="voice-status" id="voice-status-text">點擊地標自動語音介紹</span>
+        </div>
+        <p class="detail-summary" id="detail-summary"></p>
+        <div class="detail-transit" id="detail-transit"></div>
+        <div class="detail-section">
+          <div class="section-label" id="detail-items-label">必訪亮點與在地特色</div>
+          <ul class="detail-items" id="detail-items"></ul>
+        </div>
+        <div class="detail-section" id="detail-links-section">
+          <div class="section-label" id="detail-links-label">串聯散步與美食動線</div>
+          <div class="chip-list" id="detail-chips"></div>
+        </div>
+      </article>
+
+      <!-- Floating City Log Panel -->
+      <aside id="city-log" class="city-log hidden" aria-label="彰化市漫遊動態日誌" inert>
+        <div class="log-header">
+          <div>
+            <span class="log-eyebrow">CITY LOG</span>
+            <span class="log-title">半線漫遊動態日誌</span>
+          </div>
+          <button class="close-btn" id="btn-close-log" aria-label="關閉日誌">✕</button>
+        </div>
+        <ul class="log-list" id="log-list"></ul>
+      </aside>
+    </main>
+
+    <!-- Right Changhua City Index Sidebar -->
+    <aside class="sidebar" aria-label="彰化市古蹟、夜市、百貨與校園索引">
+      <div class="sidebar-top">
+        <div class="sidebar-eyebrow">THE CHANGHUA ISLAND INDEX</div>
+        <h1 class="sidebar-heading">把半線日常，連起來。</h1>
+        <p class="sidebar-desc">
+          23 座彰化市古蹟、夜市、商圈與校園 / 19 條動線<br />
+          點擊任一浮島或動線，探索三百年古城立體風景。
+        </p>
+
+        <div class="search-wrap">
+          <input
+            type="search"
+            id="search-input"
+            class="search-input"
+            placeholder="搜尋大佛、扇形車庫、肉圓、夜市、彰師大…"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="cat-filter-row" role="group" aria-label="分類篩選">
+          <button type="button" class="cat-pill active" data-cat="all">全部</button>
+          <button type="button" class="cat-pill" data-cat="古蹟景點">古蹟景點</button>
+          <button type="button" class="cat-pill" data-cat="夜市美食">夜市美食</button>
+          <button type="button" class="cat-pill" data-cat="百貨商圈">百貨商圈</button>
+          <button type="button" class="cat-pill" data-cat="校園醫療">校園醫療</button>
+        </div>
+
+        <div class="tab-bar" role="tablist">
+          <button class="tab-btn active" data-tab="islands" role="tab" aria-selected="true">
+            地標總覽 <span class="tab-count" id="count-islands">23</span>
+          </button>
+          <button class="tab-btn" data-tab="flows" role="tab" aria-selected="false">
+            生活動線 <span class="tab-count" id="count-flows">19</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-list" id="sidebar-list"></div>
+    </aside>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,310 @@
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { HEX_R, HEX_SPACING, ISLANDS } from './data.js';
+import { buildIslandBase, createMaterialPalette, LANDMARK_BUILDERS } from './landmarks.js';
+
+export function axialToWorld(q, r) {
+  const x = HEX_SPACING * Math.sqrt(3) * (q + r / 2);
+  const z = HEX_SPACING * 1.5 * r;
+  return new THREE.Vector3(x, 0, z);
+}
+
+export function createWorld(scene, env, renderer, { onLoaded } = {}) {
+  const islandMeshes = [];
+  const islandCenters = new Map();
+  const adjacency = new Map();
+  const animatedProps = { turntables: [] };
+  const viaductCars = [];
+
+  ISLANDS.forEach((isl) => {
+    islandCenters.set(isl.id, axialToWorld(isl.q, isl.r));
+    adjacency.set(isl.id, []);
+  });
+
+  for (let i = 0; i < ISLANDS.length; i++) {
+    for (let j = i + 1; j < ISLANDS.length; j++) {
+      const a = ISLANDS[i];
+      const b = ISLANDS[j];
+      const dq = a.q - b.q;
+      const dr = a.r - b.r;
+      const dist = (Math.abs(dq) + Math.abs(dq + dr) + Math.abs(dr)) / 2;
+      if (dist === 1) {
+        adjacency.get(a.id).push(b.id);
+        adjacency.get(b.id).push(a.id);
+      }
+    }
+  }
+
+  const mats = createMaterialPalette(env);
+  const root = new THREE.Group();
+  root.name = 'ChanghuaCityRoot';
+  const islandGroups = new Map();
+
+  function isUnderMovingProp(obj) {
+    let curr = obj;
+    while (curr) {
+      if (curr.name && curr.name.startsWith('FerrisWheel')) return true;
+      curr = curr.parent;
+    }
+    return false;
+  }
+
+  // Build all 23 Changhua City Hexagonal Islands & Bespoke 3D Landmarks
+  ISLANDS.forEach((isl) => {
+    const center = islandCenters.get(isl.id);
+    const grp = new THREE.Group();
+    grp.name = `Island_${isl.id}`;
+    grp.position.copy(center);
+
+    buildIslandBase(grp, isl, mats);
+    const builder = LANDMARK_BUILDERS[isl.id];
+    if (builder) {
+      builder(grp, mats, animatedProps);
+    }
+
+    grp.traverse((obj) => {
+      if (!obj.isMesh) return;
+      obj.userData.islandId = isl.id;
+      islandMeshes.push(obj);
+      obj.castShadow = !isUnderMovingProp(obj);
+      obj.receiveShadow = true;
+    });
+
+    root.add(grp);
+    islandGroups.set(isl.id, grp);
+  });
+
+  // Build Wooden Canal Bridges connecting all adjacent neighbor islands (dist === 1)
+  const bridgePlankGeos = [];
+  const bridgeRailGeos = [];
+  const tmpMat4 = new THREE.Matrix4();
+  const tmpQuat = new THREE.Quaternion();
+  const oneScale = new THREE.Vector3(1, 1, 1);
+
+  for (let i = 0; i < ISLANDS.length; i++) {
+    for (let j = i + 1; j < ISLANDS.length; j++) {
+      const a = ISLANDS[i];
+      const b = ISLANDS[j];
+      const dq = a.q - b.q;
+      const dr = a.r - b.r;
+      const dist = (Math.abs(dq) + Math.abs(dq + dr) + Math.abs(dr)) / 2;
+      if (dist !== 1) continue;
+
+      const pA = islandCenters.get(a.id);
+      const pB = islandCenters.get(b.id);
+      const mid = pA.clone().add(pB).multiplyScalar(0.5);
+      const delta = pB.clone().sub(pA);
+      const span = delta.length() - HEX_R * 1.50;
+      const yaw = Math.atan2(-delta.z, delta.x);
+      tmpQuat.setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+
+      const plank = new THREE.BoxGeometry(span + 0.36, 0.08, 0.44);
+      tmpMat4.compose(new THREE.Vector3(mid.x, 0.21, mid.z), tmpQuat, oneScale);
+      plank.applyMatrix4(tmpMat4);
+      bridgePlankGeos.push(plank);
+
+      for (const rz of [-0.20, 0.20]) {
+        const rail = new THREE.BoxGeometry(span + 0.32, 0.14, 0.05);
+        const railOffset = new THREE.Vector3(0, 0.28, rz).applyQuaternion(tmpQuat);
+        tmpMat4.compose(new THREE.Vector3(mid.x + railOffset.x, railOffset.y, mid.z + railOffset.z), tmpQuat, oneScale);
+        rail.applyMatrix4(tmpMat4);
+        bridgeRailGeos.push(rail);
+      }
+    }
+  }
+
+  if (bridgePlankGeos.length > 0) {
+    const mergedPlanks = new THREE.Mesh(mergeGeometries(bridgePlankGeos), mats.wood);
+    mergedPlanks.castShadow = true;
+    mergedPlanks.receiveShadow = true;
+    const mergedRails = new THREE.Mesh(mergeGeometries(bridgeRailGeos), mats.terracotta);
+    mergedRails.castShadow = true;
+    mergedRails.receiveShadow = true;
+    root.add(mergedPlanks, mergedRails);
+    bridgePlankGeos.forEach((g) => g.dispose());
+    bridgeRailGeos.forEach((g) => g.dispose());
+  }
+
+  scene.add(root);
+  root.updateMatrixWorld(true);
+
+  const islandHeights = new Map();
+  const box = new THREE.Box3();
+  for (const [id, grp] of islandGroups.entries()) {
+    box.setFromObject(grp);
+    islandHeights.set(id, box.max.y);
+  }
+
+  // Elevated National Freeway No. 1 / Jinma Outer Ring Expressway north-west of the Changhua archipelago
+  const viaductCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-13.8, -0.32, 3.2),
+    new THREE.Vector3(-12.2, 1.85, -3.5),
+    new THREE.Vector3(-8.8, 2.30, -9.2),
+    new THREE.Vector3(-1.5, 2.35, -10.35),
+    new THREE.Vector3(6.2, 2.30, -10.1),
+    new THREE.Vector3(11.8, 1.85, -8.6),
+    new THREE.Vector3(14.5, -0.32, -6.4)
+  ]);
+
+  const viaductSamples = 84;
+  const roadMat = new THREE.MeshStandardMaterial({ color: '#494d54', roughness: 0.82 });
+  const guardMat = new THREE.MeshStandardMaterial({ color: '#e6dfd5', roughness: 0.7 });
+  const dashMat = new THREE.MeshBasicMaterial({ color: '#fcea8b' });
+  const pierMat = new THREE.MeshStandardMaterial({ color: '#cfc4b6', roughness: 0.85 });
+
+  const deckGeos = [];
+  const curbGeos = [];
+  const dashGeos = [];
+  const pierGeos = [];
+
+  const pts = viaductCurve.getPoints(viaductSamples);
+  const segMatrix = new THREE.Matrix4();
+  const segQuat = new THREE.Quaternion();
+  const upVec = new THREE.Vector3(0, 1, 0);
+
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i];
+    const p1 = pts[i + 1];
+    const segLen = p0.distanceTo(p1);
+    const mid = p0.clone().add(p1).multiplyScalar(0.5);
+
+    const mLook = new THREE.Matrix4().lookAt(p0, p1, upVec);
+    segQuat.setFromRotationMatrix(mLook);
+
+    const deck = new THREE.BoxGeometry(0.92, 0.14, segLen + 0.06);
+    segMatrix.compose(mid, segQuat, oneScale);
+    deck.applyMatrix4(segMatrix);
+    deckGeos.push(deck);
+
+    for (const side of [-0.44, 0.44]) {
+      const curb = new THREE.BoxGeometry(0.08, 0.20, segLen + 0.06);
+      const offset = new THREE.Vector3(side, 0.08, 0).applyQuaternion(segQuat);
+      segMatrix.compose(mid.clone().add(offset), segQuat, oneScale);
+      curb.applyMatrix4(segMatrix);
+      curbGeos.push(curb);
+    }
+
+    if (i % 2 === 0) {
+      const dash = new THREE.BoxGeometry(0.05, 0.01, segLen * 0.55);
+      const offset = new THREE.Vector3(0, 0.075, 0).applyQuaternion(segQuat);
+      segMatrix.compose(mid.clone().add(offset), segQuat, oneScale);
+      dash.applyMatrix4(segMatrix);
+      dashGeos.push(dash);
+    }
+
+    if (i % 10 === 6 && mid.y > 0.65) {
+      let clear = true;
+      for (const center of islandCenters.values()) {
+        if (Math.hypot(mid.x - center.x, mid.z - center.z) < HEX_R + 0.55) {
+          clear = false;
+          break;
+        }
+      }
+      if (clear) {
+        const pierH = mid.y + 0.26;
+        const pier = new THREE.CylinderGeometry(0.14, 0.18, pierH, 8);
+        pier.translate(mid.x, mid.y - pierH * 0.5, mid.z);
+        pierGeos.push(pier);
+      }
+    }
+  }
+
+  const mergedDeck = new THREE.Mesh(mergeGeometries(deckGeos), roadMat);
+  mergedDeck.castShadow = true;
+  mergedDeck.receiveShadow = true;
+  const mergedCurbs = new THREE.Mesh(mergeGeometries(curbGeos), guardMat);
+  mergedCurbs.castShadow = true;
+  mergedCurbs.receiveShadow = true;
+  const mergedDashes = new THREE.Mesh(mergeGeometries(dashGeos), dashMat);
+  scene.add(mergedDeck, mergedCurbs, mergedDashes);
+
+  if (pierGeos.length > 0) {
+    const mergedPiers = new THREE.Mesh(mergeGeometries(pierGeos), pierMat);
+    mergedPiers.castShadow = true;
+    mergedPiers.receiveShadow = true;
+    scene.add(mergedPiers);
+  }
+
+  deckGeos.forEach((g) => g.dispose());
+  curbGeos.forEach((g) => g.dispose());
+  dashGeos.forEach((g) => g.dispose());
+  pierGeos.forEach((g) => g.dispose());
+
+  // Animated Freeway Buses & Cars (castShadow = false to avoid static shadow ghosts)
+  const carColors = ['#db6a41', '#fcea8b', '#3a9ea5', '#4888b8', '#ffffff'];
+  const busBodyGeo = new RoundedBoxGeometry(0.20, 0.14, 0.48, 1, 0.02);
+  const carBodyGeo = new RoundedBoxGeometry(0.20, 0.11, 0.34, 1, 0.02);
+  const busCabGeo = new RoundedBoxGeometry(0.16, 0.07, 0.40, 1, 0.02);
+  const carCabGeo = new RoundedBoxGeometry(0.16, 0.07, 0.18, 1, 0.02);
+  const cabMat = new THREE.MeshStandardMaterial({ color: '#f8f8f6', roughness: 0.3 });
+
+  for (let i = 0; i < 14; i++) {
+    const isBus = i % 3 === 0;
+    const car = new THREE.Group();
+    const body = new THREE.Mesh(
+      isBus ? busBodyGeo : carBodyGeo,
+      new THREE.MeshStandardMaterial({ color: carColors[i % carColors.length], roughness: 0.45 })
+    );
+    body.position.y = isBus ? 0.095 : 0.08;
+    const cab = new THREE.Mesh(isBus ? busCabGeo : carCabGeo, cabMat);
+    cab.position.set(0, isBus ? 0.175 : 0.15, -0.02);
+    car.add(body, cab);
+    scene.add(car);
+
+    viaductCars.push({
+      mesh: car,
+      t: (i / 14) % 1,
+      dir: i % 2 === 0 ? 1 : -1,
+      laneOffset: i % 2 === 0 ? 0.2 : -0.2,
+      speed: 0.036 + (i % 3) * 0.006
+    });
+  }
+
+  if (renderer) {
+    renderer.shadowMap.needsUpdate = true;
+  }
+  if (onLoaded) {
+    queueMicrotask(() => onLoaded(islandHeights));
+  }
+
+  const _pos = new THREE.Vector3();
+  const _tan = new THREE.Vector3();
+  const _right = new THREE.Vector3();
+  const _look = new THREE.Vector3();
+
+  function update(dt, elapsed = 0) {
+    // Smooth back-and-forth turntable rotation aligning CK124 steam locomotive with fan stalls!
+    for (const turntable of animatedProps.turntables) {
+      turntable.rotation.y = Math.sin(elapsed * 0.45) * 0.85 - 0.55;
+    }
+
+    for (const c of viaductCars) {
+      c.t = (c.t + dt * c.speed * c.dir + 1) % 1;
+      viaductCurve.getPointAt(c.t, _pos);
+      viaductCurve.getTangentAt(c.t, _tan);
+      _right.set(-_tan.z, 0, _tan.x).normalize();
+
+      c.mesh.position.copy(_pos).addScaledVector(_right, c.laneOffset);
+      c.mesh.position.y += 0.075;
+
+      _look.copy(_tan);
+      if (c.dir < 0) _look.negate();
+      c.mesh.lookAt(
+        _pos.x + _right.x * c.laneOffset + _look.x,
+        c.mesh.position.y + _look.y,
+        _pos.z + _right.z * c.laneOffset + _look.z
+      );
+
+      const edgeScale = c.t < 0.05 ? c.t / 0.05 : c.t > 0.95 ? (1 - c.t) / 0.05 : 1;
+      c.mesh.scale.setScalar(Math.max(0.01, edgeScale));
+    }
+  }
+
+  return {
+    islandMeshes,
+    islandCenters,
+    adjacency,
+    update
+  };
+}
