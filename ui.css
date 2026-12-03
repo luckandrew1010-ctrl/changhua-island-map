@@ -1081,3 +1081,159 @@ body[data-style="minnan"] .city-log {
   background: rgba(28, 20, 16, 0.94);
   border: 1px solid rgba(234, 185, 73, 0.42);
 }
+
+
+/* ==========================================================================
+   CYBER-FUTURE 2088 HOLOGRAPHIC SKYPORT THEME (未來科技星城 × 反重力飛天車 HUD)
+   ========================================================================== */
+body[data-style="future"] {
+  --coral: #00f0ff;
+  --coral-soft: rgba(0, 240, 255, 0.16);
+  --cyber-magenta: #ff2ea6;
+  --ink: #e6f6ff;
+  --cream: #081124;
+  --cream-glass: rgba(8, 17, 38, 0.86);
+  --card-surface: rgba(14, 27, 56, 0.82);
+  --input-bg: rgba(10, 21, 44, 0.92);
+  --yellow: #facc15;
+  --line: rgba(0, 240, 255, 0.28);
+  --muted: #82a4c7;
+  --bg: #050b18;
+}
+
+body[data-style="future"] #stage {
+  background: radial-gradient(ellipse at 44% 35%, #132c52 0%, #0a1833 52%, #050b18 100%);
+}
+
+body[data-style="future"][data-theme="night"] #stage {
+  background: radial-gradient(ellipse at 44% 35%, #12173d 0%, #070b20 55%, #030510 100%);
+}
+
+body[data-style="future"] .brand-card,
+body[data-style="future"] .detail-card {
+  border-radius: 4px;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  border: 1px solid rgba(0, 240, 255, 0.48);
+  box-shadow:
+    0 0 22px rgba(0, 240, 255, 0.16),
+    inset 0 0 18px rgba(0, 240, 255, 0.08);
+}
+
+body[data-style="future"] .brand-wordmark {
+  font-family: var(--font-mono);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #00f0ff;
+  text-shadow: 0 0 12px rgba(0, 240, 255, 0.55);
+}
+
+body[data-style="future"] .brand-sub {
+  color: var(--cyber-magenta);
+  letter-spacing: 0.12em;
+}
+
+body[data-style="future"] .pill-group {
+  border-radius: 8px;
+  border-color: rgba(0, 240, 255, 0.34);
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.10);
+}
+
+body[data-style="future"] .pill-btn {
+  border-radius: 5px;
+}
+
+body[data-style="future"] .pill-btn.active {
+  background: rgba(0, 240, 255, 0.18);
+  color: #00f0ff;
+  box-shadow: inset 0 0 0 1px rgba(0, 240, 255, 0.65);
+}
+
+body[data-style="future"] .style-switcher-group .pill-btn.active {
+  background: linear-gradient(135deg, #00d2ff 0%, #7a5cff 100%);
+  color: #040914;
+  font-weight: 800;
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.55);
+}
+
+body[data-style="future"] .pill-btn[data-time].active {
+  background: #facc15;
+  color: #081124;
+}
+
+/* Holographic Sci-Fi 3D Floating Tags */
+body[data-style="future"] .island-label {
+  border-radius: 4px;
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+  background: rgba(7, 16, 36, 0.88);
+  border: 1px solid rgba(0, 240, 255, 0.52);
+  color: #e6f6ff;
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.22);
+}
+
+body[data-style="future"] .island-label:hover {
+  background: rgba(14, 32, 68, 0.96);
+  border-color: #ff2ea6;
+}
+
+body[data-style="future"] .island-label.active {
+  background: #00f0ff;
+  color: #050b18;
+  border-color: #ffffff;
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.75);
+}
+
+body[data-style="future"] .island-label-num {
+  border-radius: 2px;
+  background: rgba(255, 46, 166, 0.22);
+  color: #ff5ec4;
+  border: 1px solid rgba(255, 46, 166, 0.5);
+}
+
+body[data-style="future"] .island-label.active .island-label-num {
+  background: #050b18;
+  color: #00f0ff;
+}
+
+body[data-style="future"] .sidebar {
+  border-left: 1.5px solid rgba(0, 240, 255, 0.4);
+  background-image:
+    linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+body[data-style="future"] .cat-pill.active {
+  background: #ff2ea6;
+  border-color: #ff7ce5;
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(255, 46, 166, 0.45);
+}
+
+body[data-style="future"] .tab-btn.active {
+  background: rgba(0, 240, 255, 0.18);
+  color: #00f0ff;
+  border-color: #00f0ff;
+}
+
+body[data-style="future"] .list-row.active {
+  background: rgba(0, 240, 255, 0.16);
+  border-color: #00f0ff;
+}
+
+body[data-style="future"] .voice-play-btn {
+  background: linear-gradient(135deg, #00d2ff 0%, #ff2ea6 100%);
+  color: #ffffff;
+}
+
+body[data-style="future"] .detail-transit {
+  background: rgba(0, 240, 255, 0.10);
+  border-color: rgba(0, 240, 255, 0.35);
+  color: #bae6fd;
+}
+
+body[data-style="future"] .city-log {
+  border-radius: 6px;
+  background: rgba(6, 13, 30, 0.94);
+  border: 1px solid rgba(0, 240, 255, 0.45);
+  box-shadow: 0 0 24px rgba(0, 240, 255, 0.18);
+}

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { FLOWS, ISLANDS } from './data.js';
-import { createCartoonCharacter } from './characters.js';
+import { createCartoonCharacter, createFlyingCar } from './characters.js';
 
 function findShortestPath(adjacency, startId, endId) {
   const queue = [[startId]];
@@ -41,7 +41,6 @@ const SHOPPER_STYLES = {
   F19: { hatType: 'cap', shirtColor: '#e07a38', hatColor: '#db6a41', pantsColor: '#394657', hairColor: '#2d2320' }
 };
 
-// Positioned clearly on open promenades away from buildings, ponds, and gates
 const IDLE_SHOPPERS = [
   { islandId: 'bagua_buddha', offset: [0.58, 0.30, 0.92], rotY: -0.25, hatType: 'sunhat', shirtColor: '#d99a2b', hatColor: '#f5e1b8' },
   { islandId: 'roundhouse', offset: [-0.42, 0.30, 0.96], rotY: 0.3, hatType: 'cap', shirtColor: '#db6a41', hatColor: '#2b3d54' },
@@ -111,11 +110,60 @@ function buildPromenadeWalkCurve(pathIds, islandCenters) {
   return new THREE.CatmullRomCurve3(pts);
 }
 
+// High-altitude 3D Sky-Lane Flight Curve for Flying Cars in Future Mode!
+function buildSkyFlightCurve(pathIds, islandCenters, laneIdx) {
+  const pts = [];
+  const cruiseH = 1.62 + (laneIdx % 4) * 0.28;
+  const sideShift = ((laneIdx % 3) - 1) * 0.32;
+
+  for (let i = 0; i < pathIds.length; i++) {
+    const c = islandCenters.get(pathIds[i]).clone();
+    if (i === 0) {
+      const next = islandCenters.get(pathIds[1]);
+      const dir = next.clone().sub(c).normalize();
+      const perp = new THREE.Vector3(-dir.z, 0, dir.x);
+      const liftOff = c.clone().addScaledVector(dir, 0.92).addScaledVector(perp, sideShift);
+      liftOff.y = 0.85;
+      pts.push(liftOff);
+
+      const climb = c.clone().addScaledVector(dir, 1.85).addScaledVector(perp, sideShift * 1.4);
+      climb.y = cruiseH;
+      pts.push(climb);
+    } else if (i === pathIds.length - 1) {
+      const prev = islandCenters.get(pathIds[i - 1]);
+      const dir = c.clone().sub(prev).normalize();
+      const perp = new THREE.Vector3(-dir.z, 0, dir.x);
+      const approach = c.clone().addScaledVector(dir, -1.85).addScaledVector(perp, sideShift * 1.4);
+      approach.y = cruiseH;
+      pts.push(approach);
+
+      const touchDown = c.clone().addScaledVector(dir, -0.92).addScaledVector(perp, sideShift);
+      touchDown.y = 0.85;
+      pts.push(touchDown);
+    } else {
+      const prev = islandCenters.get(pathIds[i - 1]);
+      const dir = c.clone().sub(prev).normalize();
+      const perp = new THREE.Vector3(-dir.z, 0, dir.x);
+      const flyOver = c.clone().addScaledVector(perp, 0.65 + sideShift);
+      flyOver.y = cruiseH + 0.25;
+      pts.push(flyOver);
+    }
+  }
+  return new THREE.CatmullRomCurve3(pts);
+}
+
+const NEON_ACCENTS = ['#00f0ff', '#ff2ea6', '#8b5cf6', '#38bdf8', '#facc15', '#34d399'];
+
 export function createSimulation(scene, world, onLog) {
   const islandMap = new Map(ISLANDS.map((i) => [i.id, i]));
   const flowGroup = new THREE.Group();
-  const courierGroup = new THREE.Group();
-  scene.add(flowGroup, courierGroup);
+  const walkerGroup = new THREE.Group();
+  const aeroCarGroup = new THREE.Group();
+  scene.add(flowGroup, walkerGroup, aeroCarGroup);
+
+  let currentStyle = 'future';
+  walkerGroup.visible = false;
+  aeroCarGroup.visible = true;
 
   const flowEntries = [];
   const couriers = [];
@@ -124,6 +172,7 @@ export function createSimulation(scene, world, onLog) {
 
   const _pos = new THREE.Vector3();
   const _tan = new THREE.Vector3();
+  const _tanAhead = new THREE.Vector3();
 
   FLOWS.forEach((flow, idx) => {
     const pathIds = findShortestPath(world.adjacency, flow.from, flow.to);
@@ -147,55 +196,78 @@ export function createSimulation(scene, world, onLog) {
 
     const arcCurve = new THREE.CatmullRomCurve3(arcPoints);
     const tubeGeo = new THREE.TubeGeometry(arcCurve, 36, 0.042, 8, false);
+    const neonCol = NEON_ACCENTS[idx % NEON_ACCENTS.length];
     const tubeMat = new THREE.MeshStandardMaterial({
-      color: flow.color,
-      emissive: new THREE.Color(flow.color),
-      emissiveIntensity: 0.25,
+      color: neonCol,
+      emissive: new THREE.Color(neonCol),
+      emissiveIntensity: 0.95,
       transparent: true,
-      opacity: 0.78,
-      roughness: 0.4
+      opacity: 0.72,
+      roughness: 0.25
     });
     const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
     flowGroup.add(tubeMesh);
 
     const walkCurve = buildPromenadeWalkCurve(pathIds, world.islandCenters);
-    flowEntries.push({ flow, tubeMesh, tubeMat, walkCurve, arcCurve });
+    const skyCurve = buildSkyFlightCurve(pathIds, world.islandCenters, idx);
+    flowEntries.push({ flow, tubeMesh, tubeMat, walkCurve, skyCurve, neonCol });
 
-    spawnShopper(flow, walkCurve, idx * 0.11);
+    spawnCourierPair(flow, walkCurve, skyCurve, idx * 0.11, neonCol);
   });
 
   IDLE_SHOPPERS.forEach((cfg, idx) => {
     const center = world.islandCenters.get(cfg.islandId);
     if (!center) return;
-    const char = createCartoonCharacter({
+
+    const walker = createCartoonCharacter({
       hatType: cfg.hatType,
       shirtColor: cfg.shirtColor,
       hatColor: cfg.hatColor,
       scale: 0.95
     });
-    char.group.position.set(
-      center.x + cfg.offset[0],
-      cfg.offset[1],
-      center.z + cfg.offset[2]
-    );
-    char.group.rotation.y = cfg.rotY;
-    courierGroup.add(char.group);
-    idleCitizens.push({ char, phase: idx * 0.37 });
+    walker.group.position.set(center.x + cfg.offset[0], cfg.offset[1], center.z + cfg.offset[2]);
+    walker.group.rotation.y = cfg.rotY;
+    walkerGroup.add(walker.group);
+
+    // Parked Hovering Aero-Pod with seated cyber-visor citizen for Future Mode!
+    const hoverPod = createFlyingCar({
+      accentColor: NEON_ACCENTS[idx % NEON_ACCENTS.length],
+      shirtColor: cfg.shirtColor,
+      isCompactPod: true,
+      scale: 0.88
+    });
+    hoverPod.group.position.set(center.x + cfg.offset[0], cfg.offset[1], center.z + cfg.offset[2]);
+    hoverPod.group.rotation.y = cfg.rotY;
+    aeroCarGroup.add(hoverPod.group);
+
+    idleCitizens.push({ walker, hoverPod, phase: idx * 0.37 });
   });
 
-  function spawnShopper(flow, walkCurve, initialProgress = 0) {
+  function spawnCourierPair(flow, walkCurve, skyCurve, initialProgress, neonCol) {
     const style = SHOPPER_STYLES[flow.id] || {};
-    const char = createCartoonCharacter({
+    const walker = createCartoonCharacter({
       ...style,
       cargoColor: flow.color,
       scale: 1.05
     });
-    courierGroup.add(char.group);
+    walkerGroup.add(walker.group);
+
+    const aeroCar = createFlyingCar({
+      accentColor: neonCol,
+      shirtColor: style.shirtColor || '#00f0ff',
+      hairColor: style.hairColor || '#2d2320',
+      cargoColor: neonCol,
+      isCompactPod: false,
+      scale: 1.02
+    });
+    aeroCarGroup.add(aeroCar.group);
 
     couriers.push({
       flow,
       walkCurve,
-      char,
+      skyCurve,
+      walker,
+      aeroCar,
       baseScale: 1.05,
       progress: initialProgress % 1,
       phase: initialProgress,
@@ -209,23 +281,46 @@ export function createSimulation(scene, world, onLog) {
     const hh = String(now.getHours()).padStart(2, '0');
     const mm = String(now.getMinutes()).padStart(2, '0');
     const ss = String(now.getSeconds()).padStart(2, '0');
+    const isFuture = currentStyle === 'future';
     onLog({
       time: `${hh}:${mm}:${ss}`,
       flowId: flow.id,
-      role: flow.role,
+      role: isFuture ? `${flow.role}（飛天車）` : flow.role,
       resource: flow.resource,
       fromName: islandMap.get(flow.from)?.name || flow.from,
       toName: islandMap.get(flow.to)?.name || flow.to
     });
   }
 
+  function applyArcAppearance() {
+    const isFuture = currentStyle === 'future';
+    for (const entry of flowEntries) {
+      const col = isFuture ? entry.neonCol : entry.flow.color;
+      entry.tubeMat.color.set(col);
+      entry.tubeMat.emissive.set(col);
+      const isSelected = activeFlowId === null || entry.flow.id === activeFlowId;
+      entry.tubeMat.opacity = isSelected ? (isFuture ? 0.76 : 0.94) : 0.16;
+      entry.tubeMat.emissiveIntensity =
+        entry.flow.id === activeFlowId ? (isFuture ? 1.65 : 0.85) : isFuture ? 0.92 : 0.22;
+    }
+  }
+
   function highlightFlow(flowId) {
     activeFlowId = flowId;
-    for (const entry of flowEntries) {
-      const isSelected = flowId === null || entry.flow.id === flowId;
-      entry.tubeMat.opacity = isSelected ? 0.94 : 0.16;
-      entry.tubeMat.emissiveIntensity = entry.flow.id === flowId ? 0.85 : 0.22;
-    }
+    applyArcAppearance();
+  }
+
+  let couriersVisible = true;
+  function syncGroupVisibility() {
+    const isFuture = currentStyle === 'future';
+    walkerGroup.visible = couriersVisible && !isFuture;
+    aeroCarGroup.visible = couriersVisible && isFuture;
+  }
+
+  function setStyleMode(style) {
+    currentStyle = style;
+    syncGroupVisibility();
+    applyArcAppearance();
   }
 
   function setShowFlows(visible) {
@@ -233,39 +328,66 @@ export function createSimulation(scene, world, onLog) {
   }
 
   function setShowCouriers(visible) {
-    courierGroup.visible = visible;
+    couriersVisible = visible;
+    syncGroupVisibility();
   }
 
   emitDispatchLog(FLOWS[0]);
   emitDispatchLog(FLOWS[1]);
 
   function update(dt, elapsed) {
+    const isFuture = currentStyle === 'future';
+
     for (const c of couriers) {
-      c.progress += dt * c.speed;
+      const mult = isFuture ? 1.42 : 1.0;
+      c.progress += dt * c.speed * mult;
       if (c.progress >= 1) {
         c.progress -= 1;
         emitDispatchLog(c.flow);
       }
 
-      c.walkCurve.getPointAt(c.progress, _pos);
-      c.walkCurve.getTangentAt(c.progress, _tan);
-
-      c.char.group.position.copy(_pos);
-      c.char.group.rotation.y = Math.atan2(_tan.x, _tan.z);
-
       const fade = c.progress < 0.06 ? c.progress / 0.06 : c.progress > 0.94 ? (1 - c.progress) / 0.06 : 1;
-      c.char.group.scale.setScalar(Math.max(0.01, fade) * c.baseScale);
-      c.char.animate(elapsed, c.phase, true);
+
+      if (isFuture) {
+        c.skyCurve.getPointAt(c.progress, _pos);
+        c.skyCurve.getTangentAt(c.progress, _tan);
+        const aheadT = Math.min(0.999, c.progress + 0.04);
+        c.skyCurve.getTangentAt(aheadT, _tanAhead);
+
+        c.aeroCar.group.position.copy(_pos);
+        c.aeroCar.group.rotation.y = Math.atan2(_tan.x, _tan.z);
+
+        // Compute dynamic banking roll & climb/dive pitch!
+        const crossY = _tan.x * _tanAhead.z - _tan.z * _tanAhead.x;
+        const bank = THREE.MathUtils.clamp(crossY * 2.8, -0.45, 0.45);
+        const pitch = THREE.MathUtils.clamp(-_tan.y * 0.65, -0.35, 0.35);
+
+        c.aeroCar.group.scale.setScalar(Math.max(0.01, fade) * 1.02);
+        c.aeroCar.animate(elapsed, c.phase, true, bank, pitch);
+      } else {
+        c.walkCurve.getPointAt(c.progress, _pos);
+        c.walkCurve.getTangentAt(c.progress, _tan);
+
+        c.walker.group.position.copy(_pos);
+        c.walker.group.rotation.y = Math.atan2(_tan.x, _tan.z);
+        c.walker.group.scale.setScalar(Math.max(0.01, fade) * c.baseScale);
+        c.walker.animate(elapsed, c.phase, true);
+      }
     }
 
     for (const citizen of idleCitizens) {
-      citizen.char.animate(elapsed, citizen.phase, false);
+      if (isFuture) {
+        citizen.hoverPod.animate(elapsed, citizen.phase, false);
+      } else {
+        citizen.walker.animate(elapsed, citizen.phase, false);
+      }
     }
 
     if (activeFlowId) {
       for (const entry of flowEntries) {
         if (entry.flow.id === activeFlowId) {
-          entry.tubeMat.emissiveIntensity = 0.72 + Math.sin(elapsed * 4) * 0.22;
+          const baseGlow = isFuture ? 1.45 : 0.72;
+          entry.tubeMat.emissiveIntensity = baseGlow + Math.sin(elapsed * 4) * 0.28;
         }
       }
     }
@@ -274,6 +396,7 @@ export function createSimulation(scene, world, onLog) {
   return {
     setShowFlows,
     setShowCouriers,
+    setStyleMode,
     highlightFlow,
     update
   };

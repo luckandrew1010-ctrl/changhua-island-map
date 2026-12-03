@@ -57,6 +57,61 @@ const MINNAN_DAY_PRESETS = {
   }
 };
 
+const FUTURE_DAY_PRESETS = {
+  dawn: {
+    zenith: '#16103a',
+    horizon: '#a83279',
+    ground: '#0c1026',
+    sunPos: [30, 14, 16],
+    sunColor: '#ff7ce5',
+    sunIntensity: 1.45,
+    hemiSky: '#67e8f9',
+    hemiGround: '#1e1b4b',
+    hemiIntensity: 0.92,
+    waterColor: '#0c1c38',
+    nightFactor: 0.74
+  },
+  day: {
+    zenith: '#0b1d42',
+    horizon: '#1c5d85',
+    ground: '#09152b',
+    sunPos: [20, 28, 16],
+    sunColor: '#bae6fd',
+    sunIntensity: 1.75,
+    hemiSky: '#7dd3fc',
+    hemiGround: '#172554',
+    hemiIntensity: 1.05,
+    waterColor: '#09223d',
+    nightFactor: 0.68
+  },
+  dusk: {
+    zenith: '#140b2e',
+    horizon: '#c2410c',
+    ground: '#090d1f',
+    sunPos: [-28, 12, 14],
+    sunColor: '#fb923c',
+    sunIntensity: 1.42,
+    hemiSky: '#c084fc',
+    hemiGround: '#1e1b4b',
+    hemiIntensity: 0.85,
+    waterColor: '#0a1930',
+    nightFactor: 0.86
+  },
+  night: {
+    zenith: '#030613',
+    horizon: '#121842',
+    ground: '#030613',
+    sunPos: [-14, 20, -16],
+    sunColor: '#38bdf8',
+    sunIntensity: 0.78,
+    hemiSky: '#3b82f6',
+    hemiGround: '#0f172a',
+    hemiIntensity: 0.68,
+    waterColor: '#050f24',
+    nightFactor: 1.0
+  }
+};
+
 export function createEnvironment(scene, renderer) {
   const emissiveTargets = [];
   const registeredMatIds = new Set();
@@ -65,11 +120,13 @@ export function createEnvironment(scene, renderer) {
   const animatedTurbines = [];
   const foamRings = [];
 
-  let currentStyle = 'minnan';
+  let currentStyle = 'future';
   let currentKey = 'day';
 
   function getActivePresets() {
-    return currentStyle === 'minnan' ? MINNAN_DAY_PRESETS : DAY_PRESETS;
+    if (currentStyle === 'future') return FUTURE_DAY_PRESETS;
+    if (currentStyle === 'minnan') return MINNAN_DAY_PRESETS;
+    return DAY_PRESETS;
   }
 
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -117,9 +174,9 @@ export function createEnvironment(scene, renderer) {
 
   const waterMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(initPreset.waterColor),
-    roughness: 0.28,
-    metalness: 0.14,
-    envMapIntensity: 0.58
+    roughness: 0.22,
+    metalness: 0.28,
+    envMapIntensity: 0.68
   });
   const water = new THREE.Mesh(new THREE.CircleGeometry(145, 64), waterMat);
   water.rotation.x = -Math.PI / 2;
@@ -127,15 +184,15 @@ export function createEnvironment(scene, renderer) {
   water.receiveShadow = true;
   scene.add(water);
 
-  // Shared RingGeometry for all 23 Shoreline Hex Foam Rings
-  const sharedFoamGeo = new THREE.RingGeometry(HEX_R * 1.05, HEX_R * 1.13, 6);
+  // Shared RingGeometry for all 23 Shoreline Hex Foam / Plasma Rings
+  const sharedFoamGeo = new THREE.RingGeometry(HEX_R * 1.05, HEX_R * 1.14, 6);
   ISLANDS.forEach((isl, idx) => {
     const x = HEX_SPACING * Math.sqrt(3) * (isl.q + isl.r / 2);
     const z = HEX_SPACING * 1.5 * isl.r;
     const foamMat = new THREE.MeshBasicMaterial({
-      color: '#f5deb0',
+      color: '#00f0ff',
       transparent: true,
-      opacity: 0.30,
+      opacity: 0.48,
       depthWrite: false
     });
     const foam = new THREE.Mesh(sharedFoamGeo, foamMat);
@@ -147,9 +204,9 @@ export function createEnvironment(scene, renderer) {
   });
 
   const ringMat = new THREE.MeshBasicMaterial({
-    color: '#f5deb0',
+    color: '#00f0ff',
     transparent: true,
-    opacity: 0.16,
+    opacity: 0.24,
     depthWrite: false
   });
   for (let i = 0; i < 6; i++) {
@@ -191,11 +248,11 @@ export function createEnvironment(scene, renderer) {
     [24.5, 7.5, 1.45],
     [21.5, -14.5, 1.35]
   ];
-  const sandMat = new THREE.MeshStandardMaterial({ color: '#dfd0b4', roughness: 0.88, flatShading: true });
-  const hillMat = new THREE.MeshStandardMaterial({ color: '#7ea368', roughness: 0.85, flatShading: true });
-  const whiteMat = new THREE.MeshStandardMaterial({ color: '#f9f6f0', roughness: 0.5, flatShading: true });
-  const trunkMat = new THREE.MeshStandardMaterial({ color: '#7a523b', roughness: 0.9 });
-  const leafMat = new THREE.MeshStandardMaterial({ color: '#588a4d', roughness: 0.8, flatShading: true });
+  const sandMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.65, flatShading: true });
+  const hillMat = new THREE.MeshStandardMaterial({ color: '#0d9488', roughness: 0.65, flatShading: true });
+  const whiteMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.35, flatShading: true });
+  const trunkMat = new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.7 });
+  const leafMat = new THREE.MeshStandardMaterial({ color: '#06b6d4', roughness: 0.5, flatShading: true });
 
   isletPositions.forEach(([x, z, scale], idx) => {
     const grp = new THREE.Group();
@@ -241,13 +298,19 @@ export function createEnvironment(scene, renderer) {
     scene.add(grp);
   });
 
-  // Outer Sea Boats (transforms into Red-Head Junk Boats 紅頭戎克船 in Minnan/Chaoshan mode!)
+  // Outer Sea Hydrofoil / Junk / Sailboats
   const hullGeo = new THREE.BoxGeometry(0.30, 0.13, 0.66);
   const mastGeo = new THREE.CylinderGeometry(0.016, 0.016, 0.66, 5);
   const sailGeo = new THREE.ConeGeometry(0.25, 0.54, 3);
-  const hullMat = new THREE.MeshStandardMaterial({ color: '#9e281e', roughness: 0.68, flatShading: true });
-  const sailMat = new THREE.MeshStandardMaterial({ color: '#edd4a4', roughness: 0.55, side: THREE.DoubleSide });
-  const mastMat = new THREE.MeshStandardMaterial({ color: '#5e3a24', roughness: 0.9 });
+  const hullMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.35, metalness: 0.6, flatShading: true });
+  const sailMat = new THREE.MeshStandardMaterial({
+    color: '#00f0ff',
+    emissive: new THREE.Color('#00f0ff'),
+    emissiveIntensity: 0.75,
+    roughness: 0.25,
+    side: THREE.DoubleSide
+  });
+  const mastMat = new THREE.MeshStandardMaterial({ color: '#38bdf8', roughness: 0.4 });
 
   for (let i = 0; i < 4; i++) {
     const boat = new THREE.Group();
@@ -262,17 +325,19 @@ export function createEnvironment(scene, renderer) {
     const phase = i * 1.65;
     boat.position.set(1.8 + Math.cos(phase) * radius, -0.1, Math.sin(phase) * radius);
     scene.add(boat);
-    animatedBoats.push({ mesh: boat, radius, phase, speed: 0.032 + i * 0.007 });
+    animatedBoats.push({ mesh: boat, radius, phase, speed: 0.045 + i * 0.008 });
   }
 
-  // Drifting Clouds
+  // Drifting Clouds / Cyber Nebula Wisps
   const cloudPuffGeo = new THREE.IcosahedronGeometry(1, 1);
   const cloudMat = new THREE.MeshStandardMaterial({
-    color: '#fbf5e8',
-    roughness: 0.95,
+    color: '#38bdf8',
+    emissive: new THREE.Color('#0284c7'),
+    emissiveIntensity: 0.25,
+    roughness: 0.75,
     flatShading: true,
     transparent: true,
-    opacity: 0.86
+    opacity: 0.32
   });
   for (let i = 0; i < 9; i++) {
     const cloud = new THREE.Group();
@@ -289,7 +354,7 @@ export function createEnvironment(scene, renderer) {
     });
     const baseZ = i % 2 === 0 ? -15.5 - (i % 3) * 2.2 : 12.5 + (i % 3) * 2.2;
     const baseX = -22 + ((i * 7) % 44);
-    cloud.position.set(baseX, 10.2 + (i % 3) * 0.95, baseZ);
+    cloud.position.set(baseX, 10.6 + (i % 3) * 0.95, baseZ);
     scene.add(cloud);
     animatedClouds.push({ mesh: cloud, speed: 0.24 + (i % 3) * 0.08 });
   }
@@ -297,7 +362,7 @@ export function createEnvironment(scene, renderer) {
   let transitionProgress = 1;
   let fromState = clonePreset(initPreset);
   let targetState = clonePreset(initPreset);
-  let nightFactor = 0;
+  let nightFactor = initPreset.nightFactor;
 
   function clonePreset(p) {
     return {
@@ -316,7 +381,7 @@ export function createEnvironment(scene, renderer) {
   }
 
   function applyEmissives() {
-    const glowFactor = THREE.MathUtils.smoothstep(nightFactor, 0.28, 0.95);
+    const glowFactor = THREE.MathUtils.smoothstep(nightFactor, 0.22, 0.92);
     for (const item of emissiveTargets) {
       item.material.emissiveIntensity = glowFactor * item.maxIntensity;
     }
@@ -349,16 +414,31 @@ export function createEnvironment(scene, renderer) {
   }
 
   function setStyleMode(style) {
-    if (style !== 'minnan' && style !== 'editorial') return;
+    if (!['future', 'minnan', 'editorial'].includes(style)) return;
     currentStyle = style;
+    const isFuture = style === 'future';
     const isMinnan = style === 'minnan';
-    const rippleHex = isMinnan ? '#f5deb0' : '#ffffff';
+
+    const rippleHex = isFuture ? '#00f0ff' : isMinnan ? '#f5deb0' : '#ffffff';
     ringMat.color.set(rippleHex);
+    ringMat.opacity = isFuture ? 0.26 : 0.15;
     foamRings.forEach((f) => f.mat.color.set(rippleHex));
-    hullMat.color.set(isMinnan ? '#9e281e' : '#d87a52');
-    sailMat.color.set(isMinnan ? '#edd4a4' : '#fffaf2');
-    cloudMat.color.set(isMinnan ? '#fbf5e8' : '#ffffff');
-    hillMat.color.set(isMinnan ? '#7ea368' : '#9ac684');
+
+    waterMat.roughness = isFuture ? 0.20 : 0.29;
+    waterMat.metalness = isFuture ? 0.32 : 0.13;
+
+    hullMat.color.set(isFuture ? '#0f172a' : isMinnan ? '#9e281e' : '#d87a52');
+    sailMat.color.set(isFuture ? '#00f0ff' : isMinnan ? '#edd4a4' : '#fffaf2');
+    sailMat.emissiveIntensity = isFuture ? 0.75 : 0.0;
+
+    sandMat.color.set(isFuture ? '#1e293b' : isMinnan ? '#dfd0b4' : '#e6d8be');
+    hillMat.color.set(isFuture ? '#0d9488' : isMinnan ? '#7ea368' : '#9ac684');
+    leafMat.color.set(isFuture ? '#06b6d4' : '#588a4d');
+
+    cloudMat.color.set(isFuture ? '#38bdf8' : isMinnan ? '#fbf5e8' : '#ffffff');
+    cloudMat.emissiveIntensity = isFuture ? 0.25 : 0.0;
+    cloudMat.opacity = isFuture ? 0.32 : 0.86;
+
     triggerPresetTransition(currentKey);
   }
 
@@ -366,28 +446,31 @@ export function createEnvironment(scene, renderer) {
     if (!material || registeredMatIds.has(material.uuid)) return;
     registeredMatIds.add(material.uuid);
     emissiveTargets.push({ material, maxIntensity });
-    const glowFactor = THREE.MathUtils.smoothstep(nightFactor, 0.28, 0.95);
+    const glowFactor = THREE.MathUtils.smoothstep(nightFactor, 0.22, 0.92);
     material.emissiveIntensity = glowFactor * maxIntensity;
   }
 
+  applyEmissives();
+
   function update(rawDt, simDt, simElapsed) {
+    const isFuture = currentStyle === 'future';
     for (const f of foamRings) {
-      const wave = Math.sin(simElapsed * 1.8 + f.phase);
-      const s = 1.0 + wave * 0.018;
+      const wave = Math.sin(simElapsed * 2.2 + f.phase);
+      const s = 1.0 + wave * 0.022;
       f.mesh.scale.set(s, s, 1);
-      f.mat.opacity = 0.20 + (wave * 0.5 + 0.5) * 0.14;
+      f.mat.opacity = (isFuture ? 0.36 : 0.20) + (wave * 0.5 + 0.5) * (isFuture ? 0.24 : 0.14);
     }
 
     for (const b of animatedBoats) {
       const a = b.phase + simElapsed * b.speed;
       const nx = 1.8 + Math.cos(a) * b.radius;
       const nz = Math.sin(a) * b.radius;
-      b.mesh.position.set(nx, -0.10 + Math.sin(simElapsed * 2.2 + b.phase) * 0.02, nz);
+      b.mesh.position.set(nx, (isFuture ? -0.04 : -0.10) + Math.sin(simElapsed * 2.6 + b.phase) * 0.025, nz);
       b.mesh.rotation.y = -a;
     }
 
     for (const rotor of animatedTurbines) {
-      rotor.rotation.z -= simDt * 1.45;
+      rotor.rotation.z -= simDt * (isFuture ? 2.4 : 1.45);
     }
 
     for (const c of animatedClouds) {
@@ -396,7 +479,7 @@ export function createEnvironment(scene, renderer) {
     }
 
     if (transitionProgress < 1) {
-      transitionProgress = Math.min(1, transitionProgress + rawDt * 1.55);
+      transitionProgress = Math.min(1, transitionProgress + rawDt * 1.65);
       const t = THREE.MathUtils.smoothstep(transitionProgress, 0, 1);
 
       skyUniforms.uZenith.value.lerpColors(fromState.zenith, targetState.zenith, t);

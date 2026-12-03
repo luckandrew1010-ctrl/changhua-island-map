@@ -490,18 +490,40 @@ document.querySelectorAll('[data-style-mode]').forEach((btn) => {
     const wordmarkEl = document.getElementById('brand-wordmark');
     const titleEl = document.getElementById('brand-title');
     const subEl = document.getElementById('brand-sub');
-    if (mode === 'minnan') {
+    const couriersIconEl = document.getElementById('couriers-icon');
+    const couriersLabelEl = document.getElementById('couriers-label');
+    const logEyebrowEl = document.querySelector('.log-eyebrow');
+    const logTitleEl = document.querySelector('.log-title');
+
+    if (mode === 'future') {
+      wordmarkEl.innerHTML = 'NEO-CH<br />2088.';
+      titleEl.textContent = '半線星城 × 反重力飛天車網';
+      subEl.textContent = 'CYBER SKYPORT & AERO-POD 3D';
+      if (couriersIconEl) couriersIconEl.textContent = '🛸';
+      if (couriersLabelEl) couriersLabelEl.textContent = '飛天車';
+      if (logEyebrowEl) logEyebrowEl.textContent = 'AERO LOG';
+      if (logTitleEl) logTitleEl.textContent = '半線飛天車航管日誌';
+    } else if (mode === 'minnan') {
       wordmarkEl.innerHTML = '半線<br />古藝島';
       titleEl.textContent = '彰化古蹟 × 閩潮工藝浮島';
       subEl.textContent = 'MINNAN & CHAOSHAN CRAFT 3D';
+      if (couriersIconEl) couriersIconEl.textContent = '🛍️';
+      if (couriersLabelEl) couriersLabelEl.textContent = '漫遊';
+      if (logEyebrowEl) logEyebrowEl.textContent = 'CITY LOG';
+      if (logTitleEl) logTitleEl.textContent = '半線漫遊動態日誌';
     } else {
       wordmarkEl.innerHTML = 'CHANGHUA<br />ISLANDS.';
       titleEl.textContent = '彰化市古蹟 × 夜市商圈';
       subEl.textContent = 'HERITAGE & NIGHT MARKET 3D';
+      if (couriersIconEl) couriersIconEl.textContent = '🛍️';
+      if (couriersLabelEl) couriersLabelEl.textContent = '漫遊';
+      if (logEyebrowEl) logEyebrowEl.textContent = 'CITY LOG';
+      if (logTitleEl) logTitleEl.textContent = '半線漫遊動態日誌';
     }
 
     env.setStyleMode(mode);
     world.setStyleMode(mode);
+    sim.setStyleMode(mode);
   });
 });
 

@@ -4,85 +4,148 @@ import { HEX_R } from './data.js';
 
 export function createMaterialPalette(env) {
   const mats = {
-    stoneWall: new THREE.MeshStandardMaterial({ name: 'Mat_StoneWall', color: '#b7c2bc', roughness: 0.84 }),
-    stoneLight: new THREE.MeshStandardMaterial({ name: 'Mat_StoneLight', color: '#e4ddd0', roughness: 0.78 }),
-    terracotta: new THREE.MeshStandardMaterial({ name: 'Mat_Terracotta', color: '#a82e22', roughness: 0.68 }),
-    brickRed: new THREE.MeshStandardMaterial({ name: 'Mat_BrickRed', color: '#9e2b20', roughness: 0.74 }),
-    templeRed: new THREE.MeshStandardMaterial({ name: 'Mat_TempleRed', color: '#b5281d', roughness: 0.58 }),
-    creamWall: new THREE.MeshStandardMaterial({ name: 'Mat_CreamWall', color: '#f5ead6', roughness: 0.66 }),
-    pureWhite: new THREE.MeshStandardMaterial({ name: 'Mat_PureWhite', color: '#f7f1e3', roughness: 0.54 }),
-    gold: new THREE.MeshStandardMaterial({ name: 'Mat_Gold', color: '#ebb83b', roughness: 0.22, metalness: 0.72 }),
-    buddhaBronze: new THREE.MeshStandardMaterial({ name: 'Mat_BuddhaBronze', color: '#37322f', roughness: 0.36, metalness: 0.48 }),
-    lotusPink: new THREE.MeshStandardMaterial({ name: 'Mat_LotusPink', color: '#db7b74', roughness: 0.58 }),
-    wood: new THREE.MeshStandardMaterial({ name: 'Mat_Wood', color: '#6b3c24', roughness: 0.76 }),
-    trunk: new THREE.MeshStandardMaterial({ name: 'Mat_Trunk', color: '#6e4730', roughness: 0.88 }),
-    darkMetal: new THREE.MeshStandardMaterial({ name: 'Mat_DarkMetal', color: '#2d2522', roughness: 0.46, metalness: 0.35 }),
-    tileGrey: new THREE.MeshStandardMaterial({ name: 'Mat_TileGrey', color: '#344047', roughness: 0.58, metalness: 0.18 }),
-    lightMetal: new THREE.MeshStandardMaterial({ name: 'Mat_LightMetal', color: '#d9d3c7', roughness: 0.38, metalness: 0.25 }),
-    // Chaoshan Porcelain Inlay Glaze Colors (潮汕嵌瓷彩釉：翠青、寶藍、胭脂、明黃)
+    stoneWall: new THREE.MeshStandardMaterial({ name: 'Mat_StoneWall', color: '#131d33', roughness: 0.28, metalness: 0.72 }),
+    stoneLight: new THREE.MeshStandardMaterial({ name: 'Mat_StoneLight', color: '#334155', roughness: 0.32, metalness: 0.58 }),
+    terracotta: new THREE.MeshStandardMaterial({
+      name: 'Mat_Terracotta',
+      color: '#06b6d4',
+      emissive: new THREE.Color('#00f0ff'),
+      emissiveIntensity: 0.72,
+      roughness: 0.22,
+      metalness: 0.45
+    }),
+    brickRed: new THREE.MeshStandardMaterial({ name: 'Mat_BrickRed', color: '#312e81', roughness: 0.35, metalness: 0.48 }),
+    templeRed: new THREE.MeshStandardMaterial({
+      name: 'Mat_TempleRed',
+      color: '#be185d',
+      emissive: new THREE.Color('#ff2ea6'),
+      emissiveIntensity: 0.48,
+      roughness: 0.26,
+      metalness: 0.4
+    }),
+    creamWall: new THREE.MeshStandardMaterial({ name: 'Mat_CreamWall', color: '#cbd5e1', roughness: 0.24, metalness: 0.52 }),
+    pureWhite: new THREE.MeshStandardMaterial({ name: 'Mat_PureWhite', color: '#e2e8f0', roughness: 0.20, metalness: 0.58 }),
+    gold: new THREE.MeshStandardMaterial({
+      name: 'Mat_Gold',
+      color: '#facc15',
+      emissive: new THREE.Color('#f59e0b'),
+      emissiveIntensity: 0.55,
+      roughness: 0.18,
+      metalness: 0.78
+    }),
+    buddhaBronze: new THREE.MeshStandardMaterial({
+      name: 'Mat_BuddhaBronze',
+      color: '#1e293b',
+      emissive: new THREE.Color('#0ea5e9'),
+      emissiveIntensity: 0.18,
+      roughness: 0.20,
+      metalness: 0.85
+    }),
+    lotusPink: new THREE.MeshStandardMaterial({
+      name: 'Mat_LotusPink',
+      color: '#ec4899',
+      emissive: new THREE.Color('#f43f5e'),
+      emissiveIntensity: 0.45,
+      roughness: 0.28
+    }),
+    wood: new THREE.MeshStandardMaterial({ name: 'Mat_Wood', color: '#1e293b', roughness: 0.35, metalness: 0.55 }),
+    trunk: new THREE.MeshStandardMaterial({ name: 'Mat_Trunk', color: '#334155', roughness: 0.5, metalness: 0.4 }),
+    darkMetal: new THREE.MeshStandardMaterial({ name: 'Mat_DarkMetal', color: '#0f172a', roughness: 0.30, metalness: 0.75 }),
+    tileGrey: new THREE.MeshStandardMaterial({ name: 'Mat_TileGrey', color: '#1e1b4b', roughness: 0.30, metalness: 0.62 }),
+    lightMetal: new THREE.MeshStandardMaterial({ name: 'Mat_LightMetal', color: '#94a3b8', roughness: 0.24, metalness: 0.68 }),
     porcelainJade: new THREE.MeshStandardMaterial({ name: 'Mat_PorcelainJade', color: '#1b8a84', roughness: 0.18, metalness: 0.16 }),
     porcelainCobalt: new THREE.MeshStandardMaterial({ name: 'Mat_PorcelainCobalt', color: '#265fa3', roughness: 0.18, metalness: 0.16 }),
     porcelainRouge: new THREE.MeshStandardMaterial({ name: 'Mat_PorcelainRouge', color: '#d94862', roughness: 0.20, metalness: 0.14 }),
+    // Dedicated Sci-Fi Hologram & Neon Plasma Materials
+    cyberCyan: new THREE.MeshStandardMaterial({
+      name: 'Mat_CyberCyan',
+      color: '#00f0ff',
+      emissive: new THREE.Color('#00f0ff'),
+      emissiveIntensity: 1.55,
+      roughness: 0.12
+    }),
+    cyberMagenta: new THREE.MeshStandardMaterial({
+      name: 'Mat_CyberMagenta',
+      color: '#ff2ea6',
+      emissive: new THREE.Color('#ff2ea6'),
+      emissiveIntensity: 1.45,
+      roughness: 0.15
+    }),
+    holoBeam: new THREE.MeshBasicMaterial({
+      name: 'Mat_HoloBeam',
+      color: '#00f0ff',
+      transparent: true,
+      opacity: 0.26,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    }),
     glass: new THREE.MeshStandardMaterial({
       name: 'Mat_Glass',
-      color: '#8fd3e8',
+      color: '#38bdf8',
       transparent: true,
-      opacity: 0.74,
-      roughness: 0.14,
-      metalness: 0.26,
-      envMapIntensity: 0.9
+      opacity: 0.72,
+      roughness: 0.10,
+      metalness: 0.35,
+      envMapIntensity: 1.1
     }),
-    solarBlue: new THREE.MeshStandardMaterial({ name: 'Mat_SolarBlue', color: '#244d78', roughness: 0.25, metalness: 0.42 }),
-    turf: new THREE.MeshStandardMaterial({ name: 'Mat_Turf', color: '#5e9650', roughness: 0.88 }),
-    pond: new THREE.MeshStandardMaterial({ name: 'Mat_WaterPond', color: '#388e8a', roughness: 0.18, metalness: 0.16 }),
-    treeA: new THREE.MeshStandardMaterial({ name: 'Mat_TreeA', color: '#4d8746', roughness: 0.82, flatShading: true }),
-    treeB: new THREE.MeshStandardMaterial({ name: 'Mat_TreeB', color: '#689e54', roughness: 0.80, flatShading: true }),
-    treeC: new THREE.MeshStandardMaterial({ name: 'Mat_TreeC', color: '#3b6e3c', roughness: 0.84, flatShading: true }),
-    blossom: new THREE.MeshStandardMaterial({ name: 'Mat_TreeBlossom', color: '#eb949b', roughness: 0.78, flatShading: true }),
-    coral: new THREE.MeshStandardMaterial({ name: 'Mat_AccentCoral', color: '#c43e2b', roughness: 0.56 }),
-    yellow: new THREE.MeshStandardMaterial({ name: 'Mat_AccentYellow', color: '#f2c85b', roughness: 0.52 }),
-    blue: new THREE.MeshStandardMaterial({ name: 'Mat_AccentBlue', color: '#326d9c', roughness: 0.54 }),
-    teal: new THREE.MeshStandardMaterial({ name: 'Mat_AccentTeal', color: '#247d7a', roughness: 0.54 }),
-    rose: new THREE.MeshStandardMaterial({ name: 'Mat_AccentRose', color: '#b83e4b', roughness: 0.54 }),
-    purple: new THREE.MeshStandardMaterial({ name: 'Mat_AccentPurple', color: '#7d4e96', roughness: 0.58 }),
+    solarBlue: new THREE.MeshStandardMaterial({ name: 'Mat_SolarBlue', color: '#0284c7', roughness: 0.18, metalness: 0.65 }),
+    turf: new THREE.MeshStandardMaterial({ name: 'Mat_Turf', color: '#0d9488', roughness: 0.55 }),
+    pond: new THREE.MeshStandardMaterial({
+      name: 'Mat_WaterPond',
+      color: '#06b6d4',
+      emissive: new THREE.Color('#0891b2'),
+      emissiveIntensity: 0.55,
+      roughness: 0.12,
+      metalness: 0.35
+    }),
+    treeA: new THREE.MeshStandardMaterial({ name: 'Mat_TreeA', color: '#06b6d4', roughness: 0.45, flatShading: true }),
+    treeB: new THREE.MeshStandardMaterial({ name: 'Mat_TreeB', color: '#22d3ee', roughness: 0.42, flatShading: true }),
+    treeC: new THREE.MeshStandardMaterial({ name: 'Mat_TreeC', color: '#8b5cf6', roughness: 0.45, flatShading: true }),
+    blossom: new THREE.MeshStandardMaterial({ name: 'Mat_TreeBlossom', color: '#f472b6', roughness: 0.42, flatShading: true }),
+    coral: new THREE.MeshStandardMaterial({ name: 'Mat_AccentCoral', color: '#f43f5e', roughness: 0.35 }),
+    yellow: new THREE.MeshStandardMaterial({ name: 'Mat_AccentYellow', color: '#facc15', roughness: 0.35 }),
+    blue: new THREE.MeshStandardMaterial({ name: 'Mat_AccentBlue', color: '#38bdf8', roughness: 0.35 }),
+    teal: new THREE.MeshStandardMaterial({ name: 'Mat_AccentTeal', color: '#2dd4bf', roughness: 0.35 }),
+    rose: new THREE.MeshStandardMaterial({ name: 'Mat_AccentRose', color: '#ec4899', roughness: 0.35 }),
+    purple: new THREE.MeshStandardMaterial({ name: 'Mat_AccentPurple', color: '#a855f7', roughness: 0.35 }),
     winWarm: new THREE.MeshStandardMaterial({
       name: 'Mat_WinWarm',
-      color: '#ffe394',
-      emissive: new THREE.Color('#ffbe55'),
+      color: '#fde047',
+      emissive: new THREE.Color('#00f0ff'),
       emissiveIntensity: 0,
-      roughness: 0.30
+      roughness: 0.22
     }),
     winCool: new THREE.MeshStandardMaterial({
       name: 'Mat_WinCool',
       color: '#bae6fd',
-      emissive: new THREE.Color('#58c7ff'),
+      emissive: new THREE.Color('#c084fc'),
       emissiveIntensity: 0,
-      roughness: 0.25
+      roughness: 0.20
     }),
     lampGlow: new THREE.MeshStandardMaterial({
       name: 'Mat_LampGlow',
-      color: '#fff2bd',
-      emissive: new THREE.Color('#ffd369'),
+      color: '#e0f2fe',
+      emissive: new THREE.Color('#00f0ff'),
       emissiveIntensity: 0,
-      roughness: 0.26
+      roughness: 0.20
     }),
     redGlow: new THREE.MeshStandardMaterial({
       name: 'Mat_RedGlow',
-      color: '#ff5947',
-      emissive: new THREE.Color('#ff4230'),
+      color: '#fbcfe8',
+      emissive: new THREE.Color('#ff2ea6'),
       emissiveIntensity: 0,
-      roughness: 0.30
+      roughness: 0.22
     })
   };
 
   Object.values(mats).forEach((m) => {
-    if (m.name !== 'Mat_Glass') m.envMapIntensity = 0.44;
+    if (m.name !== 'Mat_Glass' && m.isMeshStandardMaterial) m.envMapIntensity = 0.52;
   });
 
   env.registerEmissive(mats.winWarm, 1.95);
-  env.registerEmissive(mats.winCool, 1.65);
-  env.registerEmissive(mats.lampGlow, 2.35);
-  env.registerEmissive(mats.redGlow, 2.25);
+  env.registerEmissive(mats.winCool, 1.85);
+  env.registerEmissive(mats.lampGlow, 2.45);
+  env.registerEmissive(mats.redGlow, 2.35);
 
   return mats;
 }
@@ -90,42 +153,100 @@ export function createMaterialPalette(env) {
 const deckMatCache = new Map();
 function getDeckMat(hexColor) {
   if (deckMatCache.has(hexColor)) return deckMatCache.get(hexColor);
-  const baseCol = new THREE.Color(hexColor);
-  const minnanCol = baseCol.clone().lerp(new THREE.Color('#ebd8b5'), 0.46);
+  const editorialCol = new THREE.Color(hexColor);
+  const minnanCol = editorialCol.clone().lerp(new THREE.Color('#ebd8b5'), 0.46);
+  const futureCol = editorialCol.clone().lerp(new THREE.Color('#16213a'), 0.84);
   const m = new THREE.MeshStandardMaterial({
-    color: minnanCol,
-    roughness: 0.84,
-    envMapIntensity: 0.42
+    color: futureCol,
+    roughness: 0.38,
+    metalness: 0.48,
+    envMapIntensity: 0.55
   });
-  m.userData = { editorialHex: hexColor, minnanColor: minnanCol, editorialColor: baseCol };
+  m.userData = { editorialColor: editorialCol, minnanColor: minnanCol, futureColor: futureCol };
   deckMatCache.set(hexColor, m);
   return m;
 }
 
 export function applyMaterialStyle(mats, style) {
+  const isFuture = style === 'future';
   const isMinnan = style === 'minnan';
-  mats.stoneWall.color.set(isMinnan ? '#b7c2bc' : '#cfc2b0');
-  mats.stoneLight.color.set(isMinnan ? '#e4ddd0' : '#e7ded0');
-  mats.terracotta.color.set(isMinnan ? '#a82e22' : '#db6a41');
-  mats.brickRed.color.set(isMinnan ? '#9e2b20' : '#b84e39');
-  mats.templeRed.color.set(isMinnan ? '#b5281d' : '#c44536');
-  mats.creamWall.color.set(isMinnan ? '#f5ead6' : '#f6efe4');
-  mats.pureWhite.color.set(isMinnan ? '#f7f1e3' : '#fbfaf7');
-  mats.gold.color.set(isMinnan ? '#ebb83b' : '#e2b44c');
-  mats.gold.metalness = isMinnan ? 0.72 : 0.48;
-  mats.gold.roughness = isMinnan ? 0.22 : 0.34;
-  mats.wood.color.set(isMinnan ? '#6b3c24' : '#b78152');
-  mats.darkMetal.color.set(isMinnan ? '#2d2522' : '#3b4450');
-  mats.tileGrey.color.set(isMinnan ? '#344047' : '#4c545e');
-  mats.pond.color.set(isMinnan ? '#388e8a' : '#46a6af');
-  mats.coral.color.set(isMinnan ? '#c43e2b' : '#e06d44');
-  mats.yellow.color.set(isMinnan ? '#f2c85b' : '#fcea8b');
-  mats.blue.color.set(isMinnan ? '#326d9c' : '#4888b8');
-  mats.teal.color.set(isMinnan ? '#247d7a' : '#3a9ea5');
-  mats.rose.color.set(isMinnan ? '#b83e4b' : '#c95c65');
+
+  mats.stoneWall.color.set(isFuture ? '#131d33' : isMinnan ? '#b7c2bc' : '#cfc2b0');
+  mats.stoneWall.metalness = isFuture ? 0.72 : 0.0;
+  mats.stoneWall.roughness = isFuture ? 0.28 : 0.85;
+
+  mats.stoneLight.color.set(isFuture ? '#334155' : isMinnan ? '#e4ddd0' : '#e7ded0');
+  mats.stoneLight.metalness = isFuture ? 0.58 : 0.0;
+  mats.stoneLight.roughness = isFuture ? 0.32 : 0.78;
+
+  mats.terracotta.color.set(isFuture ? '#06b6d4' : isMinnan ? '#a82e22' : '#db6a41');
+  mats.terracotta.emissive.set(isFuture ? '#00f0ff' : '#000000');
+  mats.terracotta.emissiveIntensity = isFuture ? 0.72 : 0.0;
+  mats.terracotta.metalness = isFuture ? 0.45 : 0.0;
+  mats.terracotta.roughness = isFuture ? 0.22 : 0.68;
+
+  mats.brickRed.color.set(isFuture ? '#312e81' : isMinnan ? '#9e2b20' : '#b84e39');
+  mats.brickRed.metalness = isFuture ? 0.48 : 0.0;
+
+  mats.templeRed.color.set(isFuture ? '#be185d' : isMinnan ? '#b5281d' : '#c44536');
+  mats.templeRed.emissive.set(isFuture ? '#ff2ea6' : '#000000');
+  mats.templeRed.emissiveIntensity = isFuture ? 0.48 : 0.0;
+
+  mats.creamWall.color.set(isFuture ? '#cbd5e1' : isMinnan ? '#f5ead6' : '#f6efe4');
+  mats.creamWall.metalness = isFuture ? 0.52 : 0.0;
+  mats.creamWall.roughness = isFuture ? 0.24 : 0.66;
+
+  mats.pureWhite.color.set(isFuture ? '#e2e8f0' : isMinnan ? '#f7f1e3' : '#fbfaf7');
+  mats.pureWhite.metalness = isFuture ? 0.58 : 0.0;
+  mats.pureWhite.roughness = isFuture ? 0.20 : 0.54;
+
+  mats.gold.color.set(isFuture ? '#facc15' : isMinnan ? '#ebb83b' : '#e2b44c');
+  mats.gold.emissive.set(isFuture ? '#f59e0b' : '#000000');
+  mats.gold.emissiveIntensity = isFuture ? 0.55 : 0.0;
+  mats.gold.metalness = isFuture ? 0.78 : isMinnan ? 0.72 : 0.48;
+  mats.gold.roughness = isFuture ? 0.18 : isMinnan ? 0.22 : 0.34;
+
+  mats.buddhaBronze.color.set(isFuture ? '#1e293b' : '#37322f');
+  mats.buddhaBronze.emissive.set(isFuture ? '#0ea5e9' : '#000000');
+  mats.buddhaBronze.emissiveIntensity = isFuture ? 0.18 : 0.0;
+  mats.buddhaBronze.metalness = isFuture ? 0.85 : 0.48;
+
+  mats.lotusPink.color.set(isFuture ? '#ec4899' : '#db7b74');
+  mats.lotusPink.emissive.set(isFuture ? '#f43f5e' : '#000000');
+  mats.lotusPink.emissiveIntensity = isFuture ? 0.45 : 0.0;
+
+  mats.wood.color.set(isFuture ? '#1e293b' : isMinnan ? '#6b3c24' : '#b78152');
+  mats.darkMetal.color.set(isFuture ? '#0f172a' : isMinnan ? '#2d2522' : '#3b4450');
+  mats.tileGrey.color.set(isFuture ? '#1e1b4b' : isMinnan ? '#344047' : '#4c545e');
+
+  mats.turf.color.set(isFuture ? '#0d9488' : '#5e9650');
+  mats.pond.color.set(isFuture ? '#06b6d4' : isMinnan ? '#388e8a' : '#46a6af');
+  mats.pond.emissive.set(isFuture ? '#0891b2' : '#000000');
+  mats.pond.emissiveIntensity = isFuture ? 0.55 : 0.0;
+
+  mats.treeA.color.set(isFuture ? '#06b6d4' : '#4d8746');
+  mats.treeB.color.set(isFuture ? '#22d3ee' : '#689e54');
+  mats.treeC.color.set(isFuture ? '#8b5cf6' : '#3b6e3c');
+  mats.blossom.color.set(isFuture ? '#f472b6' : '#eb949b');
+
+  mats.coral.color.set(isFuture ? '#f43f5e' : isMinnan ? '#c43e2b' : '#e06d44');
+  mats.yellow.color.set(isFuture ? '#facc15' : isMinnan ? '#f2c85b' : '#fcea8b');
+  mats.blue.color.set(isFuture ? '#38bdf8' : isMinnan ? '#326d9c' : '#4888b8');
+  mats.teal.color.set(isFuture ? '#2dd4bf' : isMinnan ? '#247d7a' : '#3a9ea5');
+  mats.rose.color.set(isFuture ? '#ec4899' : isMinnan ? '#b83e4b' : '#c95c65');
+
+  mats.winWarm.color.set(isFuture ? '#67e8f9' : '#ffe394');
+  mats.winWarm.emissive.set(isFuture ? '#00f0ff' : '#ffbe55');
+  mats.winCool.emissive.set(isFuture ? '#c084fc' : '#58c7ff');
+  mats.lampGlow.emissive.set(isFuture ? '#00f0ff' : '#ffd369');
+  mats.redGlow.emissive.set(isFuture ? '#ff2ea6' : '#ff4230');
 
   for (const m of deckMatCache.values()) {
-    m.color.copy(isMinnan ? m.userData.minnanColor : m.userData.editorialColor);
+    m.color.copy(
+      isFuture ? m.userData.futureColor : isMinnan ? m.userData.minnanColor : m.userData.editorialColor
+    );
+    m.metalness = isFuture ? 0.48 : 0.0;
+    m.roughness = isFuture ? 0.38 : 0.84;
   }
 }
 
@@ -142,7 +263,7 @@ function addMesh(parent, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) 
 }
 
 function markCraftStyle(obj, mode) {
-  obj.userData.styleOnly = mode; // 'minnan' | 'editorial'
+  obj.userData.styleOnly = mode; // 'future' | 'minnan' | 'editorial'
   return obj;
 }
 
@@ -168,7 +289,7 @@ function addTree(parent, mats, x, z, scale = 1.0, kind = 'round', foliageMat = n
   }
 }
 
-// Dual-style Street Lamp: Modern Street Lamp ('editorial') <-> Octagonal Palace Lantern 八角朱漆金穗宮燈 ('minnan')
+// Tri-Style Lamp: Modern Lamp ('editorial') <-> Octagonal Palace Lantern ('minnan') <-> Floating Cyber Holo-Beacon ('future')
 function addStreetLamp(parent, mats, x, z) {
   const edGrp = markCraftStyle(new THREE.Group(), 'editorial');
   edGrp.visible = false;
@@ -178,46 +299,61 @@ function addStreetLamp(parent, mats, x, z) {
   addMesh(edGrp, new THREE.IcosahedronGeometry(0.044, 1), mats.lampGlow, x, 0.70, z);
   parent.add(edGrp);
 
-  // Minnan & Chaoshan Octagonal Palace Lantern (青斗石礎 + 烏木柱 + 金漆雀替挑臂 + 八角紅綢宮燈)
   const mnGrp = markCraftStyle(new THREE.Group(), 'minnan');
+  mnGrp.visible = false;
   const inwardYaw = Math.atan2(-x, -z);
   mnGrp.position.set(x, 0, z);
   mnGrp.rotation.y = inwardYaw;
   addMesh(mnGrp, new THREE.CylinderGeometry(0.036, 0.046, 0.07, 6), mats.stoneWall, 0, 0.325, 0);
   addMesh(mnGrp, new THREE.CylinderGeometry(0.016, 0.020, 0.52, 6), mats.wood, 0, 0.60, 0);
-  addMesh(mnGrp, rbox(0.026, 0.028, 0.16, 0.006), mats.gold, 0, 0.84, 0.06); // Gilded arm
-  // Hanging Octagonal Red & Gold Palace Lantern
+  addMesh(mnGrp, rbox(0.026, 0.028, 0.16, 0.006), mats.gold, 0, 0.84, 0.06);
   addMesh(mnGrp, new THREE.ConeGeometry(0.072, 0.045, 8), mats.gold, 0, 0.80, 0.12);
   addMesh(mnGrp, new THREE.CylinderGeometry(0.052, 0.048, 0.10, 8), mats.redGlow, 0, 0.73, 0.12);
   addMesh(mnGrp, new THREE.CylinderGeometry(0.032, 0.022, 0.028, 8), mats.gold, 0, 0.67, 0.12);
-  addMesh(mnGrp, new THREE.CylinderGeometry(0.008, 0.014, 0.05, 6), mats.templeRed, 0, 0.63, 0.12); // Silk tassel
+  addMesh(mnGrp, new THREE.CylinderGeometry(0.008, 0.014, 0.05, 6), mats.templeRed, 0, 0.63, 0.12);
   parent.add(mnGrp);
+
+  // Sci-Fi Floating Cyber Holo-Crystal Beacon!
+  const fuGrp = markCraftStyle(new THREE.Group(), 'future');
+  fuGrp.position.set(x, 0, z);
+  addMesh(fuGrp, new THREE.CylinderGeometry(0.05, 0.07, 0.10, 6), mats.darkMetal, 0, 0.34, 0);
+  addMesh(fuGrp, new THREE.TorusGeometry(0.065, 0.012, 6, 12), mats.cyberCyan, 0, 0.42, 0, Math.PI / 2, 0, 0);
+  addMesh(fuGrp, new THREE.OctahedronGeometry(0.065, 0), mats.cyberCyan, 0, 0.62, 0);
+  addMesh(fuGrp, new THREE.TorusGeometry(0.095, 0.009, 6, 14), mats.cyberMagenta, 0, 0.62, 0, 0.45, 0.3, 0);
+  parent.add(fuGrp);
 }
 
-// Chaoshan Porcelain Inlay Cresting & Minnan Swallowtail Ridge (潮汕嵌瓷雙龍搶珠 + 閩南高翹燕尾脊 + 潮州金漆木雕楣)
 function addChaoshanRoofCrest(parent, mats, w, d, x, topY, z) {
   const crest = markCraftStyle(new THREE.Group(), 'minnan');
+  crest.visible = false;
   crest.position.set(x, topY, z);
 
-  // Central Flaming Golden Pearl on Porcelain Lotus Pedestal (雙龍搶珠之火焰寶珠)
   addMesh(crest, new THREE.CylinderGeometry(0.045, 0.058, 0.04, 8), mats.porcelainJade, 0, 0.03, 0);
   addMesh(crest, new THREE.SphereGeometry(0.048, 10, 10), mats.gold, 0, 0.085, 0);
   addMesh(crest, new THREE.ConeGeometry(0.026, 0.07, 6), mats.lampGlow, 0, 0.14, 0);
 
-  // Left & Right Chaoshan Colorful Cut-Porcelain Dragon/Floral Scrollwork (嵌瓷青翠、寶藍、胭脂彩塑)
   [-1, 1].forEach((side) => {
     addMesh(crest, rbox(w * 0.16, 0.045, 0.045, 0.012), mats.porcelainJade, side * w * 0.16, 0.035, 0);
     addMesh(crest, new THREE.SphereGeometry(0.034, 8, 8), mats.porcelainCobalt, side * w * 0.27, 0.05, 0);
     addMesh(crest, new THREE.SphereGeometry(0.030, 8, 8), mats.porcelainRouge, side * w * 0.11, 0.055, 0);
-    // High dramatic Minnan Swallowtail Bifurcated Horns (雙叉高翹燕尾脊)
     addMesh(crest, new THREE.ConeGeometry(0.042, 0.22, 4), mats.terracotta, side * w * 0.46, 0.09, 0, 0, 0, -side * 0.58);
     addMesh(crest, new THREE.ConeGeometry(0.025, 0.16, 4), mats.gold, side * w * 0.49, 0.13, 0.025, 0.15, 0, -side * 0.68);
   });
 
-  // Front Chaozhou Gilded Woodcarving Frieze (潮州金漆木雕橫楣與雀替)
   addMesh(crest, rbox(w * 0.62, 0.045, 0.03, 0.008), mats.gold, 0, -0.22, d * 0.36);
-
   parent.add(crest);
+}
+
+// Holographic Sky-Pylon / Quantum Spire for Future Mode
+function addFutureHoloSpire(parent, mats, x, y, z, radius = 0.24, beamH = 1.15) {
+  const holo = markCraftStyle(new THREE.Group(), 'future');
+  holo.position.set(x, y, z);
+  addMesh(holo, new THREE.TorusGeometry(radius, 0.016, 6, 20), mats.cyberCyan, 0, 0.12, 0, Math.PI / 2, 0, 0);
+  addMesh(holo, new THREE.TorusGeometry(radius * 0.68, 0.012, 6, 18), mats.cyberMagenta, 0, 0.28, 0, Math.PI / 2, 0, 0);
+  const beam = addMesh(holo, new THREE.CylinderGeometry(radius * 0.12, radius * 0.48, beamH, 12, 1, true), mats.holoBeam, 0, beamH * 0.5, 0);
+  beam.castShadow = false;
+  parent.add(holo);
+  return holo;
 }
 
 function addTempleRoof(parent, mats, w, h, d, x, y, z, roofMat) {
@@ -229,13 +365,13 @@ function addTempleRoof(parent, mats, w, h, d, x, y, z, roofMat) {
   addChaoshanRoofCrest(parent, mats, w, d, x, y + h * 0.96, z);
 }
 
-// Traditional Minnan Gilded Eave Accent for non-temple modern/market islands so the whole city harmonizes in Minnan mode!
 function addMinnanPavilionGate(parent, mats, x, z, w = 0.68) {
   const gate = markCraftStyle(new THREE.Group(), 'minnan');
+  gate.visible = false;
   gate.position.set(x, 0.30, z);
   addMesh(gate, new THREE.CylinderGeometry(0.028, 0.032, 0.44, 8), mats.templeRed, -w * 0.42, 0.22, 0);
   addMesh(gate, new THREE.CylinderGeometry(0.028, 0.032, 0.44, 8), mats.templeRed, w * 0.42, 0.22, 0);
-  addMesh(gate, rbox(w * 0.92, 0.05, 0.08, 0.01), mats.gold, 0, 0.42, 0); // Chaozhou gilded beam
+  addMesh(gate, rbox(w * 0.92, 0.05, 0.08, 0.01), mats.gold, 0, 0.42, 0);
   const roof = addMesh(gate, new THREE.CylinderGeometry(0.02, 0.62, 0.16, 4), mats.terracotta, 0, 0.52, 0, 0, Math.PI / 4, 0);
   roof.scale.set(w * 1.15, 1, 0.38);
   addMesh(gate, new THREE.SphereGeometry(0.032, 8, 8), mats.porcelainJade, 0, 0.62, 0);
@@ -250,8 +386,9 @@ export function buildIslandBase(group, island, mats) {
   addMesh(group, new THREE.CylinderGeometry(HEX_R * 0.93, HEX_R * 0.93, 0.07, 6), mats.terracotta, 0, 0.24, 0);
   addMesh(group, new THREE.CylinderGeometry(HEX_R * 0.84, HEX_R * 0.84, 0.07, 6), getDeckMat(island.deckColor), 0, 0.265, 0);
 
-  // Minnan & Chaoshan Carved Stone Corner Finials & Gilded Inlay Trim Ring
+  // Minnan & Chaoshan Carved Stone Corner Finials
   const craftRim = markCraftStyle(new THREE.Group(), 'minnan');
+  craftRim.visible = false;
   addMesh(craftRim, new THREE.CylinderGeometry(HEX_R * 0.875, HEX_R * 0.875, 0.074, 6), mats.gold, 0, 0.252, 0);
   for (let v = 0; v < 6; v++) {
     const va = (v * Math.PI) / 3;
@@ -262,14 +399,25 @@ export function buildIslandBase(group, island, mats) {
   }
   group.add(craftRim);
 
+  // Sci-Fi Under-Island Anti-Gravity Thruster Core & Corner Neon Fins ('future')
+  const futureBase = markCraftStyle(new THREE.Group(), 'future');
+  addMesh(futureBase, new THREE.TorusGeometry(HEX_R * 0.72, 0.042, 6, 6), mats.cyberCyan, 0, -0.14, 0, Math.PI / 2, 0, Math.PI / 6);
+  for (let v = 0; v < 6; v++) {
+    const va = (v * Math.PI) / 3;
+    const vx = Math.sin(va) * (HEX_R * 0.94);
+    const vz = Math.cos(va) * (HEX_R * 0.94);
+    addMesh(futureBase, rbox(0.06, 0.24, 0.12, 0.01), v % 2 === 0 ? mats.cyberCyan : mats.cyberMagenta, vx, 0.24, vz, 0, va, 0);
+  }
+  group.add(futureBase);
+
   for (let k = 0; k < 3; k++) {
     const ang = THREE.MathUtils.degToRad(k * 120 + 28);
     addStreetLamp(group, mats, Math.cos(ang) * 1.44, -Math.sin(ang) * 1.44);
   }
 }
 
-// 01 八卦山大佛風景區
-function buildBaguaBuddha(g, mats) {
+// 01 八卦山大佛風景區 (with Dual Rotating Cyber-Halo Orbital Rings in Future Mode!)
+function buildBaguaBuddha(g, mats, animatedProps) {
   addMesh(g, new THREE.CylinderGeometry(0.86, 0.94, 0.14, 8), mats.stoneLight, 0, 0.37, -0.22);
   addMesh(g, new THREE.CylinderGeometry(0.68, 0.74, 0.12, 8), mats.creamWall, 0, 0.49, -0.22);
 
@@ -295,10 +443,19 @@ function buildBaguaBuddha(g, mats) {
   addMesh(g, new THREE.SphereGeometry(0.024, 8, 8), mats.lampGlow, 0, 1.56, -0.01);
   addMesh(g, new THREE.TorusGeometry(0.32, 0.026, 8, 24), mats.lampGlow, 0, 1.54, -0.34);
 
+  // Dual Rotating Holographic Cyber-Astrolabe Rings around Giant Buddha in Future Mode!
+  const cyberHalo = markCraftStyle(new THREE.Group(), 'future');
+  cyberHalo.name = 'FerrisWheel_HoloRings';
+  cyberHalo.position.set(0, 1.28, -0.22);
+  addMesh(cyberHalo, new THREE.TorusGeometry(0.76, 0.018, 8, 32), mats.cyberCyan, 0, 0, 0, 0.52, 0.25, 0);
+  addMesh(cyberHalo, new THREE.TorusGeometry(0.92, 0.014, 8, 32), mats.cyberMagenta, 0, 0, 0, -0.45, -0.3, 0);
+  g.add(cyberHalo);
+  if (animatedProps) animatedProps.holoRings.push(cyberHalo);
+  addFutureHoloSpire(g, mats, 0, 0.55, -0.22, 0.52, 1.55);
+
   addMesh(g, new THREE.CylinderGeometry(0.54, 0.56, 0.05, 16, 1, false, -Math.PI * 0.5, Math.PI), mats.pond, 0, 0.32, 0.42, 0, Math.PI * 0.5, 0);
   addMesh(g, new THREE.TorusGeometry(0.56, 0.035, 6, 18, Math.PI), mats.stoneLight, 0, 0.34, 0.42, Math.PI / 2, 0, 0);
 
-  // Pai-lou Archway upgraded with Chaoshan Porcelain Crest in Minnan mode
   addMesh(g, new THREE.CylinderGeometry(0.035, 0.04, 0.56, 8), mats.templeRed, -0.38, 0.58, 0.96);
   addMesh(g, new THREE.CylinderGeometry(0.035, 0.04, 0.56, 8), mats.templeRed, 0.38, 0.58, 0.96);
   addMesh(g, rbox(0.98, 0.08, 0.14, 0.02), mats.gold, 0, 0.86, 0.96);
@@ -317,6 +474,7 @@ function buildRoundhouse(g, mats, animatedProps) {
 
   addMesh(g, new THREE.CylinderGeometry(0.48, 0.48, 0.05, 24), mats.stoneLight, cx, 0.305, cz);
   addMesh(g, new THREE.CylinderGeometry(0.42, 0.42, 0.055, 24), mats.darkMetal, cx, 0.312, cz);
+  addFutureHoloSpire(g, mats, cx, 0.34, cz, 0.44, 0.95);
 
   const numBays = 8;
   for (let i = 0; i < numBays; i++) {
@@ -358,8 +516,8 @@ function buildRoundhouse(g, mats, animatedProps) {
   if (animatedProps) animatedProps.turntables.push(turntablePivot);
 
   addMesh(g, rbox(0.42, 0.22, 0.32, 0.02), mats.wood, -0.82, 0.41, 0.56);
-  // Minnan Horse-Back Gable Roof (馬背山牆亭) over the viewing pavilion
   const mabei = markCraftStyle(new THREE.Group(), 'minnan');
+  mabei.visible = false;
   addMesh(mabei, new THREE.ConeGeometry(0.30, 0.16, 4), mats.terracotta, -0.82, 0.60, 0.56, 0, Math.PI / 4, 0);
   addMesh(mabei, new THREE.SphereGeometry(0.035, 8, 8), mats.gold, -0.82, 0.70, 0.56);
   g.add(mabei);
@@ -400,7 +558,6 @@ function buildArtMuseum(g, mats) {
   for (let i = -2; i <= 2; i++) {
     addMesh(g, rbox(0.035, 0.66, 0.04, 0.005), mats.pureWhite, -0.42 + i * 0.16, 0.64, 0.25, 0, 0, 0.18);
   }
-  // Minnan/Chaoshan Jiexiao Shrine (節孝祠古蹟紅磚燕尾牌坊意象) accent in front of Art Museum
   addMinnanPavilionGate(g, mats, -0.42, 0.58, 0.64);
 
   addMesh(g, rbox(0.76, 0.14, 0.68, 0.02), mats.stoneWall, 0.56, 0.37, 0.18);
@@ -449,8 +606,8 @@ function buildSkywalk(g, mats) {
     addMesh(g, new THREE.SphereGeometry(0.036, 8, 8), mats.lampGlow, pt.x, 0.30 + h + 0.06, pt.z);
   });
 
-  // Hexagonal Classical Gazebo Pavilion (古風六角觀景涼亭) in Minnan mode
   const gazebo = markCraftStyle(new THREE.Group(), 'minnan');
+  gazebo.visible = false;
   addMesh(gazebo, new THREE.CylinderGeometry(0.28, 0.30, 0.06, 6), mats.stoneLight, 0.22, 1.05, -0.28);
   addMesh(gazebo, new THREE.ConeGeometry(0.36, 0.22, 6), mats.terracotta, 0.22, 1.28, -0.28);
   addMesh(gazebo, new THREE.SphereGeometry(0.04, 8, 8), mats.gold, 0.22, 1.41, -0.28);
@@ -544,7 +701,6 @@ function buildXiaoxiBawan(g, mats) {
   addMesh(g, rbox(0.76, 0.12, 0.68, 0.015), mats.coral, 0.50, 0.48, 0.06);
   addMesh(g, rbox(0.60, 0.24, 0.67, 0.008), mats.winWarm, 0.50, 0.62, 0.06);
 
-  // Porcelain Blue-and-White / Terracotta Ba-Wan Bowl
   addMesh(g, new THREE.CylinderGeometry(0.32, 0.18, 0.20, 14), mats.terracotta, 0.50, 0.88, 0.06);
   addMesh(g, new THREE.CylinderGeometry(0.33, 0.33, 0.04, 14), mats.gold, 0.50, 0.97, 0.06);
   const bawan = addMesh(g, new THREE.SphereGeometry(0.22, 14, 10), mats.yellow, 0.50, 1.02, 0.06);
@@ -608,7 +764,7 @@ function buildKongrouStreet(g, mats) {
   addTree(g, mats, -0.92, 0.56, 0.85, 'round', mats.treeB);
 }
 
-// 14 彰化火車站 × 站前商圈
+// 14 彰化火車站 × 站前商圈 (Central Skyport Hub in Future Mode!)
 function buildChanghuaStation(g, mats) {
   addMesh(g, rbox(1.42, 0.48, 0.64, 0.025), mats.creamWall, 0, 0.54, 0.22);
   addMesh(g, rbox(1.26, 0.28, 0.67, 0.01), mats.winWarm, 0, 0.52, 0.22);
@@ -616,6 +772,7 @@ function buildChanghuaStation(g, mats) {
     addMesh(g, rbox(0.28, 0.08, 0.78, 0.015), mats.terracotta, i * 0.27, 0.81, 0.24, 0, 0, i % 2 === 0 ? 0.14 : -0.14);
   }
   addChaoshanRoofCrest(g, mats, 1.32, 0.66, 0, 0.87, 0.24);
+  addFutureHoloSpire(g, mats, 0.18, 0.86, 0.22, 0.38, 1.35);
 
   addMesh(g, rbox(0.32, 0.66, 0.32, 0.02), mats.stoneLight, -0.46, 0.98, 0.24);
   addMesh(g, new THREE.CylinderGeometry(0.10, 0.10, 0.04, 12), mats.lampGlow, -0.46, 1.12, 0.41, Math.PI / 2, 0, 0);
@@ -645,6 +802,7 @@ function buildChungyoChanghua(g, mats) {
     addMesh(g, rbox(0.99, 0.055, 0.73, 0.02), mats.gold, -0.14, ry, -0.18);
   }
   addMesh(g, rbox(0.96, 0.09, 0.72, 0.02), mats.rose, -0.14, 1.80, -0.18);
+  addFutureHoloSpire(g, mats, -0.14, 1.84, -0.18, 0.34, 0.95);
 
   addMesh(g, new THREE.CylinderGeometry(0.44, 0.46, 0.04, 14), mats.turf, 0.48, 0.32, 0.62);
   addMinnanPavilionGate(g, mats, 0.48, 0.62, 0.54);

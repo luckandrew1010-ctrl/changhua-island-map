@@ -17,7 +17,7 @@
     }
   </script>
 </head>
-<body data-theme="day" data-style="minnan">
+<body data-theme="day" data-style="future">
   <div id="app">
     <main id="stage" aria-label="互動式 3D 彰化市六角浮島場景">
       <canvas id="webgl-canvas" aria-label="3D 彰化市浮島畫布"></canvas>
@@ -27,23 +27,26 @@
       <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite">
         <div class="loading-pill">
           <span class="loading-spinner" aria-hidden="true"></span>
-          <span id="loading-text">正在構築彰化市 3D 六角浮島地景…</span>
+          <span id="loading-text">正在啟動半線星城 3D 反重力浮島與飛天車航網…</span>
         </div>
       </div>
 
       <!-- Top-left Brand Banner & Floating Pill Toolbar -->
       <header class="hud-top-left">
         <div class="brand-card">
-          <div class="brand-wordmark" id="brand-wordmark">半線<br />古藝島</div>
+          <div class="brand-wordmark" id="brand-wordmark">NEO-CH<br />2088.</div>
           <div class="brand-meta">
-            <div class="brand-title" id="brand-title">彰化古蹟 × 閩潮工藝浮島</div>
-            <div class="brand-sub" id="brand-sub">MINNAN &amp; CHAOSHAN CRAFT 3D</div>
+            <div class="brand-title" id="brand-title">半線星城 × 反重力飛天車網</div>
+            <div class="brand-sub" id="brand-sub">CYBER SKYPORT &amp; AERO-POD 3D</div>
           </div>
         </div>
 
         <div class="toolbar-row">
           <div class="pill-group style-switcher-group" role="group" aria-label="視覺風格切換">
-            <button class="pill-btn active" data-style-mode="minnan" title="閩南紅磚燕尾 × 潮汕嵌瓷金漆木雕工藝風格">
+            <button class="pill-btn active" data-style-mode="future" title="未來科技星城 × 反重力飛天車空中航道">
+              <span class="icon">🚀</span><span>未來星城</span>
+            </button>
+            <button class="pill-btn" data-style-mode="minnan" title="閩南紅磚燕尾 × 潮汕嵌瓷金漆木雕工藝風格">
               <span class="icon">🏮</span><span>閩潮古藝</span>
             </button>
             <button class="pill-btn" data-style-mode="editorial" title="原本的現代暖色陶土雜誌風格">
@@ -70,8 +73,8 @@
             <button class="pill-btn active" id="btn-labels" title="顯示/隱藏地標名牌">
               <span class="icon">🏷️</span><span>名牌</span>
             </button>
-            <button class="pill-btn active" id="btn-couriers" title="顯示/隱藏漫遊人物">
-              <span class="icon">🛍️</span><span>漫遊</span>
+            <button class="pill-btn active" id="btn-couriers" title="顯示/隱藏飛天車與漫遊人物">
+              <span class="icon" id="couriers-icon">🛸</span><span id="couriers-label">飛天車</span>
             </button>
             <button class="pill-btn active" id="btn-flows" title="顯示/隱藏動線弧線">
               <span class="icon">🔗</span><span>動線</span>
@@ -132,8 +135,8 @@
       <aside id="city-log" class="city-log hidden" aria-label="彰化市漫遊動態日誌" inert>
         <div class="log-header">
           <div>
-            <span class="log-eyebrow">CITY LOG</span>
-            <span class="log-title">半線漫遊動態日誌</span>
+            <span class="log-eyebrow">AERO LOG</span>
+            <span class="log-title">半線飛天車航管日誌</span>
           </div>
           <button class="close-btn" id="btn-close-log" aria-label="關閉日誌">✕</button>
         </div>

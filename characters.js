@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 let sharedShadowMat = null;
+let sharedHoloPadMat = null;
 const geoCache = new Map();
 const matCache = new Map();
 
@@ -31,17 +32,41 @@ function getBlobShadowMaterial() {
   return sharedShadowMat;
 }
 
+function getHoloPadMaterial() {
+  if (sharedHoloPadMat) return sharedHoloPadMat;
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 64;
+  const ctx = canvas.getContext('2d');
+  const grad = ctx.createRadialGradient(32, 32, 6, 32, 32, 30);
+  grad.addColorStop(0, 'rgba(0, 240, 255, 0.55)');
+  grad.addColorStop(0.65, 'rgba(0, 240, 255, 0.22)');
+  grad.addColorStop(1, 'rgba(0, 240, 255, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 64);
+  sharedHoloPadMat = new THREE.MeshBasicMaterial({
+    map: new THREE.CanvasTexture(canvas),
+    transparent: true,
+    depthWrite: false
+  });
+  return sharedHoloPadMat;
+}
+
 function toonMat(color, opts = {}) {
   const roughness = opts.roughness ?? 0.58;
   const metalness = opts.metalness ?? 0.04;
   const emissive = opts.emissive ?? '';
   const emissiveIntensity = emissive ? (opts.emissiveIntensity ?? 0.22) : 0;
-  const key = `${color}_${roughness}_${metalness}_${emissive}_${emissiveIntensity}`;
+  const transparent = Boolean(opts.transparent);
+  const opacity = opts.opacity ?? 1.0;
+  const key = `${color}_${roughness}_${metalness}_${emissive}_${emissiveIntensity}_${transparent}_${opacity}`;
   if (matCache.has(key)) return matCache.get(key);
   const mat = new THREE.MeshStandardMaterial({
     color,
     roughness,
     metalness,
+    transparent,
+    opacity,
     ...(emissive
       ? { emissive: new THREE.Color(emissive), emissiveIntensity }
       : {})
@@ -359,6 +384,267 @@ export function createCartoonCharacter({
       rightArm.rotation.z = 0.35 + Math.sin(elapsed * 6 + phase * 5) * 0.32;
       rightArm.rotation.x = -0.6;
       leftArm.rotation.x = 0.08;
+    }
+  }
+
+  return { group: root, animate };
+}
+
+// ============================================================================
+// SCI-FI FLYING AERO-SPEEDER CAR WITH SEATED CUTE PILOT (反重力飛天車與座艙駕駛)
+// ============================================================================
+export function createFlyingCar({
+  hullColor = '#1e2b45',
+  accentColor = '#00f0ff',
+  shirtColor = '#db6a41',
+  skinTone = '#ffdfc4',
+  hairColor = '#322520',
+  cargoColor = null,
+  isCompactPod = false,
+  scale = 1.0
+} = {}) {
+  const root = new THREE.Group();
+  root.scale.setScalar(scale);
+
+  // Ground Holo-Pad Ring (shown when parked on island plazas)
+  const holoPad = new THREE.Mesh(
+    cachedGeo('holoPadPlane', () => new THREE.PlaneGeometry(0.76, 0.76)),
+    getHoloPadMaterial()
+  );
+  holoPad.rotation.x = -Math.PI / 2;
+  holoPad.position.y = 0.02;
+  holoPad.visible = Boolean(isCompactPod);
+  root.add(holoPad);
+
+  const craftPivot = new THREE.Group();
+  craftPivot.position.y = isCompactPod ? 0.36 : 0.0;
+  root.add(craftPivot);
+
+  const hullMat = toonMat(hullColor, { roughness: 0.24, metalness: 0.62 });
+  const pearlMat = toonMat('#e8f1ff', { roughness: 0.22, metalness: 0.38 });
+  const darkCockpitMat = toonMat('#0e1526', { roughness: 0.5, metalness: 0.3 });
+  const neonCyanMat = toonMat('#00f0ff', { emissive: '#00f0ff', emissiveIntensity: 1.65, roughness: 0.15 });
+  const neonAccentMat = toonMat(accentColor, { emissive: accentColor, emissiveIntensity: 1.45, roughness: 0.2 });
+  const glassCanopyMat = toonMat('#6ee7ff', {
+    emissive: '#00d8ff',
+    emissiveIntensity: 0.35,
+    roughness: 0.08,
+    metalness: 0.2,
+    transparent: true,
+    opacity: 0.52
+  });
+
+  // 1. Sleek Aero-Speeder Chassis & Tapered Nose
+  const bodyLen = isCompactPod ? 0.58 : 0.74;
+  const chassis = new THREE.Mesh(
+    cachedGeo(isCompactPod ? 'aeroPodBody' : 'aeroCarBody', () =>
+      new RoundedBoxGeometry(0.38, 0.13, bodyLen, 2, 0.05)
+    ),
+    pearlMat
+  );
+  craftPivot.add(chassis);
+
+  const sideTrim = new THREE.Mesh(
+    cachedGeo(isCompactPod ? 'aeroPodTrim' : 'aeroCarTrim', () =>
+      new RoundedBoxGeometry(0.41, 0.045, bodyLen * 0.88, 1, 0.015)
+    ),
+    neonAccentMat
+  );
+  sideTrim.position.y = -0.01;
+  craftPivot.add(sideTrim);
+
+  // Open Cockpit Tub + Seat Backrest
+  const cockpitTub = new THREE.Mesh(
+    cachedGeo('cockpitTub', () => new RoundedBoxGeometry(0.28, 0.09, 0.34, 1, 0.02)),
+    darkCockpitMat
+  );
+  cockpitTub.position.set(0, 0.055, -0.02);
+  craftPivot.add(cockpitTub);
+
+  const seatBack = new THREE.Mesh(
+    cachedGeo('seatBack', () => new RoundedBoxGeometry(0.22, 0.16, 0.05, 1, 0.015)),
+    hullMat
+  );
+  seatBack.position.set(0, 0.13, -0.16);
+  seatBack.rotation.x = -0.18;
+  craftPivot.add(seatBack);
+
+  // Translucent Curved Front Windshield + Hologram Steering Wheel
+  const windshield = new THREE.Mesh(
+    cachedGeo('aeroWindshield', () => new THREE.CylinderGeometry(0.16, 0.19, 0.15, 12, 1, false, -Math.PI * 0.45, Math.PI * 0.9)),
+    glassCanopyMat
+  );
+  windshield.position.set(0, 0.125, 0.06);
+  windshield.rotation.x = -0.35;
+  craftPivot.add(windshield);
+
+  const steerWheel = new THREE.Mesh(
+    cachedGeo('holoSteer', () => new THREE.TorusGeometry(0.052, 0.009, 6, 14)),
+    neonCyanMat
+  );
+  steerWheel.position.set(0, 0.145, 0.105);
+  steerWheel.rotation.x = -0.55;
+  craftPivot.add(steerWheel);
+
+  // Swept Side Aero Winglets + Anti-Gravity Hover Thruster Pods!
+  const wingGeo = cachedGeo('aeroWing', () => new RoundedBoxGeometry(0.18, 0.028, 0.26, 1, 0.01));
+  const hoverRingGeo = cachedGeo('hoverPodRing', () => new THREE.TorusGeometry(0.075, 0.018, 8, 16));
+  [-1, 1].forEach((side) => {
+    const wing = new THREE.Mesh(wingGeo, hullMat);
+    wing.position.set(side * 0.24, -0.01, -0.04);
+    wing.rotation.z = -side * 0.12;
+    wing.rotation.y = side * 0.18;
+    craftPivot.add(wing);
+
+    const thrusterRing = new THREE.Mesh(hoverRingGeo, neonCyanMat);
+    thrusterRing.rotation.x = Math.PI / 2;
+    thrusterRing.position.set(side * 0.22, -0.055, -0.04);
+    craftPivot.add(thrusterRing);
+  });
+
+  // Underbody Central Anti-Gravity Core Ring + Twin Rear Ion Thrusters + Front Laser Headlights
+  const underCore = new THREE.Mesh(
+    cachedGeo('underCore', () => new THREE.TorusGeometry(0.13, 0.022, 8, 18)),
+    neonCyanMat
+  );
+  underCore.rotation.x = Math.PI / 2;
+  underCore.position.set(0, -0.072, 0.02);
+  craftPivot.add(underCore);
+
+  const rearNozzleGeo = cachedGeo('ionNozzle', () => new THREE.CylinderGeometry(0.042, 0.055, 0.08, 10));
+  const flamePlumeGeo = cachedGeo('ionPlume', () => new THREE.ConeGeometry(0.038, 0.16, 8));
+  const plumes = [];
+  [-0.10, 0.10].forEach((rx) => {
+    const nozzle = new THREE.Mesh(rearNozzleGeo, hullMat);
+    nozzle.rotation.x = Math.PI / 2;
+    nozzle.position.set(rx, 0.01, -bodyLen * 0.5 - 0.02);
+    craftPivot.add(nozzle);
+
+    if (!isCompactPod) {
+      const plume = new THREE.Mesh(flamePlumeGeo, neonCyanMat);
+      plume.rotation.x = -Math.PI / 2;
+      plume.position.set(rx, 0.01, -bodyLen * 0.5 - 0.11);
+      craftPivot.add(plume);
+      plumes.push(plume);
+    }
+  });
+
+  // Front Headlight Bar
+  const frontLight = new THREE.Mesh(
+    cachedGeo('aeroHeadlight', () => new RoundedBoxGeometry(0.24, 0.028, 0.03, 1, 0.008)),
+    neonCyanMat
+  );
+  frontLight.position.set(0, 0.02, bodyLen * 0.5 + 0.005);
+  craftPivot.add(frontLight);
+
+  // 2. Seated Cute Chibi Pilot inside the Cockpit! (坐在飛天車駕駛座的角色！)
+  const pilotGroup = new THREE.Group();
+  pilotGroup.position.set(0, 0.08, -0.04);
+  craftPivot.add(pilotGroup);
+
+  const shirtMat = toonMat(shirtColor);
+  const skinMat = toonMat(skinTone, { roughness: 0.65 });
+  const hairMat = toonMat(hairColor, { roughness: 0.72 });
+
+  const pilotTorso = new THREE.Mesh(
+    cachedGeo('pilotTorso', () => new THREE.CapsuleGeometry(0.095, 0.07, 5, 10)),
+    shirtMat
+  );
+  pilotTorso.position.y = 0.08;
+  pilotGroup.add(pilotTorso);
+
+  // Arms reaching forward to grip the hologram steering wheel!
+  const pilotArmGeo = cachedGeo('pilotArm', () => new THREE.CapsuleGeometry(0.028, 0.065, 4, 8));
+  [-1, 1].forEach((side) => {
+    const arm = new THREE.Mesh(pilotArmGeo, shirtMat);
+    arm.position.set(side * 0.09, 0.10, 0.065);
+    arm.rotation.x = Math.PI * 0.42;
+    arm.rotation.z = -side * 0.25;
+    pilotGroup.add(arm);
+  });
+
+  const headPivot = new THREE.Group();
+  headPivot.position.set(0, 0.255, 0);
+  pilotGroup.add(headPivot);
+
+  const headSphere = new THREE.Mesh(
+    cachedGeo('head', () => new THREE.SphereGeometry(0.138, 16, 12)),
+    skinMat
+  );
+  headPivot.add(headSphere);
+
+  const hairBack = new THREE.Mesh(
+    cachedGeo('pilotHair', () => new THREE.SphereGeometry(0.144, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.58)),
+    hairMat
+  );
+  hairBack.rotation.x = -0.32;
+  hairBack.position.set(0, 0.02, -0.01);
+  headPivot.add(hairBack);
+
+  // Cyber-Visor Neon Goggles & Headset Ear-Pods on Pilot!
+  const visorGoggles = new THREE.Mesh(
+    cachedGeo('cyberVisor', () => new THREE.CylinderGeometry(0.146, 0.146, 0.052, 14, 1, false, -Math.PI * 0.36, Math.PI * 0.72)),
+    neonCyanMat
+  );
+  visorGoggles.position.set(0, 0.008, 0.012);
+  headPivot.add(visorGoggles);
+
+  const earPodGeo = cachedGeo('cyberEarPod', () => new THREE.CylinderGeometry(0.038, 0.038, 0.03, 10));
+  [-1, 1].forEach((side) => {
+    const pod = new THREE.Mesh(earPodGeo, neonAccentMat);
+    pod.rotation.z = Math.PI / 2;
+    pod.position.set(side * 0.142, 0.01, 0);
+    headPivot.add(pod);
+  });
+
+  const smile = new THREE.Mesh(
+    cachedGeo('smile', () => new THREE.TorusGeometry(0.022, 0.0055, 6, 12, Math.PI)),
+    toonMat('#783a34')
+  );
+  smile.rotation.z = Math.PI;
+  smile.position.set(0, -0.042, 0.134);
+  headPivot.add(smile);
+
+  // Rear Holo-Cargo Pod on the speeder's tail deck
+  let cargoHolo = null;
+  if (cargoColor && !isCompactPod) {
+    cargoHolo = new THREE.Group();
+    cargoHolo.position.set(0, 0.14, -0.25);
+    const box = new THREE.Mesh(
+      cachedGeo('holoCargo', () => new THREE.OctahedronGeometry(0.085, 0)),
+      toonMat(cargoColor, { emissive: cargoColor, emissiveIntensity: 0.95, roughness: 0.18 })
+    );
+    const ring = new THREE.Mesh(
+      cachedGeo('holoCargoRing', () => new THREE.TorusGeometry(0.11, 0.012, 6, 14)),
+      neonCyanMat
+    );
+    ring.rotation.x = Math.PI / 2;
+    cargoHolo.add(box, ring);
+    craftPivot.add(cargoHolo);
+  }
+
+  function animate(elapsed, phase, isFlying, bankAngle = 0, pitchAngle = 0) {
+    const hoverBob = Math.sin(elapsed * 4.2 + phase * 8) * 0.045;
+    craftPivot.position.y = (isCompactPod ? 0.36 : 0.0) + hoverBob;
+
+    if (isFlying) {
+      craftPivot.rotation.z = THREE.MathUtils.lerp(craftPivot.rotation.z, bankAngle, 0.15);
+      craftPivot.rotation.x = THREE.MathUtils.lerp(craftPivot.rotation.x, pitchAngle, 0.15);
+      headPivot.rotation.y = Math.sin(elapsed * 2.2 + phase * 5) * 0.18;
+
+      const thrustPulse = 0.85 + Math.sin(elapsed * 22 + phase * 9) * 0.25;
+      for (const p of plumes) {
+        p.scale.set(1, thrustPulse, 1);
+      }
+      if (cargoHolo) {
+        cargoHolo.rotation.y = elapsed * 2.6 + phase * 3;
+      }
+    } else {
+      craftPivot.rotation.z = Math.sin(elapsed * 1.8 + phase * 4) * 0.05;
+      craftPivot.rotation.x = Math.cos(elapsed * 1.5 + phase * 3) * 0.04;
+      headPivot.rotation.y = Math.sin(elapsed * 1.6 + phase * 6) * 0.32;
+      const padPulse = 0.92 + Math.sin(elapsed * 3.5 + phase * 4) * 0.08;
+      holoPad.scale.setScalar(padPulse);
     }
   }
 

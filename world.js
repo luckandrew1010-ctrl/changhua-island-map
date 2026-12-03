@@ -14,9 +14,11 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
   const islandMeshes = [];
   const islandCenters = new Map();
   const adjacency = new Map();
-  const animatedProps = { turntables: [] };
+  const animatedProps = { turntables: [], holoRings: [] };
   const viaductCars = [];
   const styleScopedNodes = [];
+
+  let currentStyle = 'future';
 
   ISLANDS.forEach((isl) => {
     islandCenters.set(isl.id, axialToWorld(isl.q, isl.r));
@@ -71,19 +73,26 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
       if (!obj.isMesh) return;
       obj.userData.islandId = isl.id;
       islandMeshes.push(obj);
-      obj.castShadow = !isUnderMovingProp(obj);
-      obj.receiveShadow = true;
+      if (obj.material && obj.material.name === 'Mat_HoloBeam') {
+        obj.castShadow = false;
+        obj.receiveShadow = false;
+      } else {
+        obj.castShadow = !isUnderMovingProp(obj);
+        obj.receiveShadow = true;
+      }
     });
 
     root.add(grp);
     islandGroups.set(isl.id, grp);
   });
 
-  // Build Canal Bridges connecting all adjacent neighbor islands (with Gilded Bridge Finials in Minnan mode!)
+  // Canal Bridges: Solid Wood/Minnan Bridges vs Translucent Laser Energy Bridges ('future')
   const bridgePlankGeos = [];
   const bridgeRailGeos = [];
   const bridgePostGeos = [];
   const bridgeCapGeos = [];
+  const laserDeckGeos = [];
+  const laserBeamGeos = [];
   const tmpMat4 = new THREE.Matrix4();
   const tmpQuat = new THREE.Quaternion();
   const oneScale = new THREE.Vector3(1, 1, 1);
@@ -110,6 +119,11 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
       plank.applyMatrix4(tmpMat4);
       bridgePlankGeos.push(plank);
 
+      const laserDeck = new THREE.BoxGeometry(span + 0.30, 0.025, 0.36);
+      tmpMat4.compose(new THREE.Vector3(mid.x, 0.24, mid.z), tmpQuat, oneScale);
+      laserDeck.applyMatrix4(tmpMat4);
+      laserDeckGeos.push(laserDeck);
+
       for (const rz of [-0.20, 0.20]) {
         const rail = new THREE.BoxGeometry(span + 0.32, 0.14, 0.05);
         const railOffset = new THREE.Vector3(0, 0.28, rz).applyQuaternion(tmpQuat);
@@ -117,7 +131,11 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
         rail.applyMatrix4(tmpMat4);
         bridgeRailGeos.push(rail);
 
-        // Carved Bridge Baluster Finial Posts (橋頭望柱與金珠)
+        const laserRail = new THREE.BoxGeometry(span + 0.34, 0.03, 0.03);
+        tmpMat4.compose(new THREE.Vector3(mid.x + railOffset.x, 0.27, mid.z + railOffset.z), tmpQuat, oneScale);
+        laserRail.applyMatrix4(tmpMat4);
+        laserBeamGeos.push(laserRail);
+
         for (const rx of [-(span * 0.5 + 0.14), span * 0.5 + 0.14]) {
           const postOff = new THREE.Vector3(rx, 0.32, rz).applyQuaternion(tmpQuat);
           const post = new THREE.BoxGeometry(0.065, 0.22, 0.065);
@@ -133,6 +151,10 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
     }
   }
 
+  const solidBridgeGroup = new THREE.Group();
+  const futureLaserBridgeGroup = new THREE.Group();
+  root.add(solidBridgeGroup, futureLaserBridgeGroup);
+
   if (bridgePlankGeos.length > 0) {
     const mergedPlanks = new THREE.Mesh(mergeGeometries(bridgePlankGeos), mats.wood);
     mergedPlanks.castShadow = true;
@@ -140,20 +162,33 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
     const mergedRails = new THREE.Mesh(mergeGeometries(bridgeRailGeos), mats.terracotta);
     mergedRails.castShadow = true;
     mergedRails.receiveShadow = true;
-    root.add(mergedPlanks, mergedRails);
+    solidBridgeGroup.add(mergedPlanks, mergedRails);
 
     const minnanBridgeFinials = new THREE.Group();
     minnanBridgeFinials.userData.styleOnly = 'minnan';
     const mergedPosts = new THREE.Mesh(mergeGeometries(bridgePostGeos), mats.stoneLight);
     const mergedCaps = new THREE.Mesh(mergeGeometries(bridgeCapGeos), mats.gold);
     minnanBridgeFinials.add(mergedPosts, mergedCaps);
-    root.add(minnanBridgeFinials);
+    solidBridgeGroup.add(minnanBridgeFinials);
     styleScopedNodes.push(minnanBridgeFinials);
+
+    // Translucent Hard-Light Laser Bridges for Future Mode!
+    const laserDeckMat = new THREE.MeshBasicMaterial({
+      color: '#00f0ff',
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false
+    });
+    const mergedLaserDecks = new THREE.Mesh(mergeGeometries(laserDeckGeos), laserDeckMat);
+    const mergedLaserRails = new THREE.Mesh(mergeGeometries(laserBeamGeos), mats.cyberCyan);
+    futureLaserBridgeGroup.add(mergedLaserDecks, mergedLaserRails);
 
     bridgePlankGeos.forEach((g) => g.dispose());
     bridgeRailGeos.forEach((g) => g.dispose());
     bridgePostGeos.forEach((g) => g.dispose());
     bridgeCapGeos.forEach((g) => g.dispose());
+    laserDeckGeos.forEach((g) => g.dispose());
+    laserBeamGeos.forEach((g) => g.dispose());
   }
 
   scene.add(root);
@@ -166,7 +201,7 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
     islandHeights.set(id, box.max.y);
   }
 
-  // Elevated Outer Ring Viaduct (transforms into Red-Brick Heritage Archway Viaduct in Minnan mode!)
+  // Elevated Outer Ring Viaduct / Hyperloop Maglev Sky-Track
   const viaductCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(-13.8, -0.32, 3.2),
     new THREE.Vector3(-12.2, 1.85, -3.5),
@@ -178,10 +213,15 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
   ]);
 
   const viaductSamples = 84;
-  const roadMat = new THREE.MeshStandardMaterial({ color: '#45423d', roughness: 0.82 });
-  const guardMat = new THREE.MeshStandardMaterial({ color: '#a82e22', roughness: 0.68 });
-  const dashMat = new THREE.MeshBasicMaterial({ color: '#ebb83b' });
-  const pierMat = new THREE.MeshStandardMaterial({ color: '#9e3426', roughness: 0.82 });
+  const roadMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.35, metalness: 0.65 });
+  const guardMat = new THREE.MeshStandardMaterial({
+    color: '#06b6d4',
+    emissive: new THREE.Color('#00f0ff'),
+    emissiveIntensity: 0.85,
+    roughness: 0.25
+  });
+  const dashMat = new THREE.MeshBasicMaterial({ color: '#00f0ff' });
+  const pierMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.45, metalness: 0.55 });
 
   const deckGeos = [];
   const curbGeos = [];
@@ -261,17 +301,22 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
   dashGeos.forEach((g) => g.dispose());
   pierGeos.forEach((g) => g.dispose());
 
-  // Animated Freeway Buses & Cars
+  // Dual-mode Viaduct Vehicles: Ordinary Cars/Buses <-> Hovering Maglev Hyper-Pods!
   const carColors = ['#b5281d', '#ebb83b', '#1b8a84', '#265fa3', '#faf2e1'];
   const busBodyGeo = new RoundedBoxGeometry(0.20, 0.14, 0.48, 1, 0.02);
   const carBodyGeo = new RoundedBoxGeometry(0.20, 0.11, 0.34, 1, 0.02);
   const busCabGeo = new RoundedBoxGeometry(0.16, 0.07, 0.40, 1, 0.02);
   const carCabGeo = new RoundedBoxGeometry(0.16, 0.07, 0.18, 1, 0.02);
+  const maglevShellGeo = new THREE.CapsuleGeometry(0.085, 0.42, 6, 12);
+  const maglevStripGeo = new RoundedBoxGeometry(0.18, 0.03, 0.52, 1, 0.01);
   const cabMat = new THREE.MeshStandardMaterial({ color: '#f8f5ec', roughness: 0.3 });
+  const maglevBodyMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.16, metalness: 0.72 });
 
   for (let i = 0; i < 14; i++) {
     const isBus = i % 3 === 0;
-    const car = new THREE.Group();
+    const wrapper = new THREE.Group();
+
+    const wheeled = new THREE.Group();
     const body = new THREE.Mesh(
       isBus ? busBodyGeo : carBodyGeo,
       new THREE.MeshStandardMaterial({ color: carColors[i % carColors.length], roughness: 0.45 })
@@ -279,37 +324,63 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
     body.position.y = isBus ? 0.095 : 0.08;
     const cab = new THREE.Mesh(isBus ? busCabGeo : carCabGeo, cabMat);
     cab.position.set(0, isBus ? 0.175 : 0.15, -0.02);
-    car.add(body, cab);
-    scene.add(car);
+    wheeled.add(body, cab);
+
+    const maglev = new THREE.Group();
+    const podShell = new THREE.Mesh(maglevShellGeo, maglevBodyMat);
+    podShell.rotation.x = Math.PI / 2;
+    podShell.position.y = 0.18;
+    const podGlow = new THREE.Mesh(maglevStripGeo, i % 2 === 0 ? mats.cyberCyan : mats.cyberMagenta);
+    podGlow.position.y = 0.15;
+    maglev.add(podShell, podGlow);
+
+    wrapper.add(wheeled, maglev);
+    scene.add(wrapper);
 
     viaductCars.push({
-      mesh: car,
+      mesh: wrapper,
+      wheeled,
+      maglev,
       t: (i / 14) % 1,
       dir: i % 2 === 0 ? 1 : -1,
       laneOffset: i % 2 === 0 ? 0.2 : -0.2,
-      speed: 0.036 + (i % 3) * 0.006
+      speed: 0.038 + (i % 3) * 0.007
     });
   }
 
   function setStyleMode(style) {
+    currentStyle = style;
+    const isFuture = style === 'future';
     const isMinnan = style === 'minnan';
+
     applyMaterialStyle(mats, style);
 
     for (const node of styleScopedNodes) {
       node.visible = node.userData.styleOnly === style;
     }
 
-    roadMat.color.set(isMinnan ? '#45423d' : '#494d54');
-    guardMat.color.set(isMinnan ? '#a82e22' : '#e6dfd5');
-    dashMat.color.set(isMinnan ? '#ebb83b' : '#fcea8b');
-    pierMat.color.set(isMinnan ? '#9e3426' : '#cfc4b6');
+    solidBridgeGroup.visible = !isFuture;
+    futureLaserBridgeGroup.visible = isFuture;
+
+    for (const c of viaductCars) {
+      c.wheeled.visible = !isFuture;
+      c.maglev.visible = isFuture;
+    }
+
+    roadMat.color.set(isFuture ? '#0f172a' : isMinnan ? '#45423d' : '#494d54');
+    roadMat.metalness = isFuture ? 0.65 : 0.0;
+    guardMat.color.set(isFuture ? '#06b6d4' : isMinnan ? '#a82e22' : '#e6dfd5');
+    guardMat.emissive.set(isFuture ? '#00f0ff' : '#000000');
+    guardMat.emissiveIntensity = isFuture ? 0.85 : 0.0;
+    dashMat.color.set(isFuture ? '#00f0ff' : isMinnan ? '#ebb83b' : '#fcea8b');
+    pierMat.color.set(isFuture ? '#1e293b' : isMinnan ? '#9e3426' : '#cfc4b6');
 
     if (renderer) {
       renderer.shadowMap.needsUpdate = true;
     }
   }
 
-  setStyleMode('minnan');
+  setStyleMode('future');
 
   if (onLoaded) {
     queueMicrotask(() => onLoaded(islandHeights));
@@ -324,9 +395,14 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
     for (const turntable of animatedProps.turntables) {
       turntable.rotation.y = Math.sin(elapsed * 0.45) * 0.85 - 0.55;
     }
+    for (const halo of animatedProps.holoRings) {
+      halo.rotation.y = elapsed * 0.65;
+      halo.rotation.z = Math.sin(elapsed * 0.8) * 0.18;
+    }
 
+    const speedMult = currentStyle === 'future' ? 1.65 : 1.0;
     for (const c of viaductCars) {
-      c.t = (c.t + dt * c.speed * c.dir + 1) % 1;
+      c.t = (c.t + dt * c.speed * speedMult * c.dir + 1) % 1;
       viaductCurve.getPointAt(c.t, _pos);
       viaductCurve.getTangentAt(c.t, _tan);
       _right.set(-_tan.z, 0, _tan.x).normalize();
