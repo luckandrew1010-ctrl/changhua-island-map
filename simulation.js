@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { FLOWS, ISLANDS } from './data.js?v=5';
-import { createCartoonCharacter, createFlyingCar } from './characters.js?v=5';
+import { createCartoonCharacter, createFlyingCar } from './characters.js?v=6';
 
 function findShortestPath(adjacency, startId, endId) {
   const queue = [[startId]];

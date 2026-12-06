@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { ISLANDS } from './data.js?v=5';
-import { createCartoonCharacter, createFlyingCar } from './characters.js?v=5';
+import { createCartoonCharacter, createFlyingCar } from './characters.js?v=6';
 
 // ============================================================================
 // SIMS-STYLE AUTONOMOUS RESIDENTS (模擬市民自主生活系統)

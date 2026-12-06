@@ -4,9 +4,9 @@ import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer
 import { FLOWS, ISLANDS } from './data.js?v=5';
 import { createEnvironment } from './environment.js?v=5';
 import { axialToWorld, createWorld } from './world.js?v=5';
-import { createSimulation } from './simulation.js?v=5';
+import { createSimulation } from './simulation.js?v=6';
 import { createAudioController } from './audio.js?v=5';
-import { createResidents, moodColor, moodText, NEED_KEYS, NEED_LABELS } from './citizens.js?v=5';
+import { createResidents, moodColor, moodText, NEED_KEYS, NEED_LABELS } from './citizens.js?v=6';
 
 const stageEl = document.getElementById('stage');
 const canvasEl = document.getElementById('webgl-canvas');
@@ -815,8 +815,8 @@ function selectCitizen(c) {
   btnAerial.classList.remove('active');
   followLast.copy(c.pos);
   flyCameraTo(
-    new THREE.Vector3(c.pos.x + 2.0, c.pos.y + 2.4, c.pos.z + 2.8),
-    new THREE.Vector3(c.pos.x, c.pos.y + 0.45, c.pos.z)
+    new THREE.Vector3(c.pos.x + 1.45, c.pos.y + 1.55, c.pos.z + 1.95),
+    new THREE.Vector3(c.pos.x, c.pos.y + 0.44, c.pos.z)
   );
   citizenNeedsEl.innerHTML = '';
   citizenCardEl.classList.remove('hidden');
