@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { HEX_R, HEX_SPACING, ISLANDS } from './data.js';
-import { applyMaterialStyle, buildIslandBase, createMaterialPalette, LANDMARK_BUILDERS } from './landmarks.js';
+import { HEX_R, HEX_SPACING, ISLANDS } from './data.js?v=5';
+import { applyMaterialStyle, buildIslandBase, createMaterialPalette, LANDMARK_BUILDERS } from './landmarks.js?v=5';
 
 export function axialToWorld(q, r) {
   const x = HEX_SPACING * Math.sqrt(3) * (q + r / 2);
@@ -203,10 +203,10 @@ export function createWorld(scene, env, renderer, { onLoaded } = {}) {
 
   // Elevated Outer Ring Viaduct / Hyperloop Maglev Sky-Track
   const viaductCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-13.8, -0.32, 3.2),
-    new THREE.Vector3(-12.2, 1.85, -3.5),
-    new THREE.Vector3(-8.8, 2.30, -9.2),
-    new THREE.Vector3(-1.5, 2.35, -10.35),
+    new THREE.Vector3(-14.6, -0.32, 3.2),
+    new THREE.Vector3(-13.2, 1.85, -3.8),
+    new THREE.Vector3(-10.8, 2.30, -9.8),
+    new THREE.Vector3(-2.5, 2.35, -10.65),
     new THREE.Vector3(6.2, 2.30, -10.1),
     new THREE.Vector3(11.8, 1.85, -8.6),
     new THREE.Vector3(14.5, -0.32, -6.4)

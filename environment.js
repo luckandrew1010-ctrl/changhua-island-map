@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { DAY_PRESETS, HEX_R, HEX_SPACING, ISLANDS } from './data.js';
+import { DAY_PRESETS, HEX_R, HEX_SPACING, ISLANDS } from './data.js?v=5';
 
 const MINNAN_DAY_PRESETS = {
   dawn: {

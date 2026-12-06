@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { FLOWS, ISLANDS } from './data.js';
-import { createCartoonCharacter, createFlyingCar } from './characters.js';
+import { FLOWS, ISLANDS } from './data.js?v=5';
+import { createCartoonCharacter, createFlyingCar } from './characters.js?v=5';
 
 function findShortestPath(adjacency, startId, endId) {
   const queue = [[startId]];
@@ -38,7 +38,8 @@ const SHOPPER_STYLES = {
   F16: { hatType: 'beret', shirtColor: '#c95c65', hatColor: '#fcea8b', pantsColor: '#3a4659', hairColor: '#3f2e26' },
   F17: { hatType: 'sunhat', shirtColor: '#d9693f', hatColor: '#f5e1b8', pantsColor: '#4e423b', hairColor: '#473329' },
   F18: { hatType: 'glasses', shirtColor: '#9b6bc9', hatColor: '#f5ede2', pantsColor: '#373b4a', hairColor: '#322520' },
-  F19: { hatType: 'cap', shirtColor: '#e07a38', hatColor: '#db6a41', pantsColor: '#394657', hairColor: '#2d2320' }
+  F19: { hatType: 'cap', shirtColor: '#e07a38', hatColor: '#db6a41', pantsColor: '#394657', hairColor: '#2d2320' },
+  F20: { hatType: 'sunhat', shirtColor: '#e59838', hatColor: '#fcea8b', pantsColor: '#4a4340', hairColor: '#422f27' }
 };
 
 const IDLE_SHOPPERS = [

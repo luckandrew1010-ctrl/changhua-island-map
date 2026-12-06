@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { ISLANDS } from './data.js';
-import { createCartoonCharacter, createFlyingCar } from './characters.js';
+import { ISLANDS } from './data.js?v=5';
+import { createCartoonCharacter, createFlyingCar } from './characters.js?v=5';
 
 // ============================================================================
 // SIMS-STYLE AUTONOMOUS RESIDENTS (模擬市民自主生活系統)
@@ -63,7 +63,11 @@ const ID_ACTS = {
   ncue_baoshan: [{ e: '🦅', t: '觀察灰面鵟鷹', need: 'fun', gain: 28 }],
   ctu_dapu: [{ e: '🍗', t: '吃大埔雞排', need: 'hunger', gain: 36, cost: [75, 95] }],
   cch_medical: [{ e: '💊', t: '看診拿藥', need: 'energy', gain: 34, cost: [150, 450] }],
-  chs_cluster: [{ e: '📖', t: '文學步道讀詩', need: 'fun', gain: 24 }]
+  chs_cluster: [{ e: '📖', t: '文學步道讀詩', need: 'fun', gain: 24 }],
+  zhen_cake: [
+    { e: '🍰', t: '排隊買蓁古早味爆漿蛋糕', need: 'hunger', gain: 38, cost: [130, 280] },
+    { e: '🧀', t: '品嚐剛出爐陸海空起司蛋糕', need: 'fun', gain: 32, cost: [150, 260] }
+  ]
 };
 
 const GENERIC_ACTS = [
@@ -86,7 +90,8 @@ const CITY_EVENTS = [
   { text: '🏮 南瑤宮彰化媽遶境出巡，鞭炮聲響徹街頭！', money: [6000, 18000], need: 'social', amt: 16 },
   { text: '🍚 深夜爌肉飯準時開賣，老饕排隊人潮爆棚！', money: [4000, 12000], need: 'hunger', amt: 14 },
   { text: '🌈 雨後八卦山出現雙彩虹，市民紛紛拍照打卡！', need: 'fun', amt: 12 },
-  { text: '💕 小西街有兩位市民一見鍾情，相約去吃肉圓！', need: 'social', amt: 10 }
+  { text: '💕 小西街有兩位市民一見鍾情，相約去吃肉圓！', need: 'social', amt: 10 },
+  { text: '🍰 蓁古早味現烤蛋糕剛出爐搖鈴響起，整條中正路飄滿蛋奶香！', money: [4500, 14000], need: 'hunger', amt: 14 }
 ];
 
 const SHIRTS = ['#db6a41', '#4888b8', '#3a9ea5', '#d99a2b', '#569a5c', '#9b6bc9', '#c95c65', '#e2683b', '#2996b8', '#cf7438'];

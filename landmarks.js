@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { HEX_R } from './data.js';
+import { HEX_R } from './data.js?v=5';
 
 export function createMaterialPalette(env) {
   const mats = {
@@ -946,6 +946,48 @@ function buildChsCluster(g, mats) {
   addTree(g, mats, 0.92, 0.22, 0.90, 'pine', mats.treeC);
 }
 
+// 24 蓁古早味現烤蛋糕: Warm Bakery Flagship Store + Giant Fresh-Baked Lava Cheese/Chocolate Castella Cake + Golden Bell!
+function buildZhenCake(g, mats) {
+  // Flagship Bakery Storefront (中正路一段烘焙旗艦店)
+  addMesh(g, rbox(0.94, 0.58, 0.64, 0.025), mats.creamWall, -0.32, 0.59, -0.28);
+  addMesh(g, rbox(0.82, 0.32, 0.67, 0.01), mats.winWarm, -0.32, 0.56, -0.28); // Warm glowing oven showcase
+  addMesh(g, rbox(0.98, 0.09, 0.68, 0.02), mats.terracotta, -0.32, 0.90, -0.28);
+  // Front Striped Bakery Awning Canopy
+  addMesh(g, rbox(0.88, 0.07, 0.26, 0.015), mats.coral, -0.32, 0.66, 0.14, 0.24, 0, 0);
+  // Vertical Glowing Bakery Signboard ("蓁古早味")
+  addMesh(g, rbox(0.16, 0.48, 0.22, 0.02), mats.redGlow, -0.84, 0.78, 0.02);
+  addChaoshanRoofCrest(g, mats, 0.92, 0.64, -0.32, 0.95, -0.28);
+  addFutureHoloSpire(g, mats, -0.32, 0.94, -0.28, 0.28, 0.85);
+
+  // Hero Sculpture: Giant Jiggly Castella Sponge Cake on Wooden Baking Board! (巨型剛出爐爆漿古早味蛋糕)
+  addMesh(g, new THREE.CylinderGeometry(0.44, 0.48, 0.08, 12), mats.stoneLight, 0.46, 0.34, 0.28);
+  addMesh(g, rbox(0.76, 0.05, 0.56, 0.015), mats.wood, 0.46, 0.40, 0.28, 0, -0.18, 0); // Wooden cutting board
+  // Fluffy Golden Sponge Cake Loaf
+  addMesh(g, rbox(0.64, 0.30, 0.46, 0.05), mats.yellow, 0.46, 0.57, 0.28, 0, -0.18, 0);
+  // Molten Oozing Cheese & Lava Chocolate Filling Layer in the middle!
+  addMesh(g, rbox(0.67, 0.065, 0.49, 0.02), mats.gold, 0.46, 0.56, 0.28, 0, -0.18, 0);
+  // Caramelized Golden-Brown Baked Top Crust
+  addMesh(g, rbox(0.65, 0.06, 0.47, 0.025), mats.terracotta, 0.46, 0.73, 0.28, 0, -0.18, 0);
+  // Cheese Cubes & Chocolate Chips Sprinkled on Top!
+  [
+    [-0.16, -0.08, mats.gold],
+    [0.02, 0.09, mats.trunk],
+    [0.18, -0.05, mats.gold],
+    [-0.06, 0.04, mats.trunk],
+    [0.12, 0.10, mats.yellow]
+  ].forEach(([dx, dz, chipMat]) => {
+    addMesh(g, rbox(0.065, 0.045, 0.065, 0.01), chipMat, 0.46 + dx, 0.77, 0.28 + dz, 0, 0.25, 0);
+  });
+
+  // Cute Golden Bakery Bell Pole (出爐搖鈴)
+  addMesh(g, new THREE.CylinderGeometry(0.02, 0.025, 0.46, 6), mats.wood, -0.16, 0.53, 0.54);
+  addMesh(g, new THREE.ConeGeometry(0.075, 0.11, 10), mats.gold, -0.16, 0.74, 0.54);
+  addMesh(g, new THREE.SphereGeometry(0.03, 8, 8), mats.lampGlow, -0.16, 0.68, 0.54);
+
+  addTree(g, mats, -0.92, 0.56, 0.86, 'round', mats.blossom);
+  addTree(g, mats, 0.88, -0.44, 0.88, 'round', mats.treeB);
+}
+
 export const LANDMARK_BUILDERS = {
   bagua_buddha: buildBaguaBuddha,
   roundhouse: buildRoundhouse,
@@ -969,5 +1011,6 @@ export const LANDMARK_BUILDERS = {
   ncue_baoshan: buildNcueBaoshan,
   ctu_dapu: buildCtuDapu,
   cch_medical: buildCchMedical,
-  chs_cluster: buildChsCluster
+  chs_cluster: buildChsCluster,
+  zhen_cake: buildZhenCake
 };
