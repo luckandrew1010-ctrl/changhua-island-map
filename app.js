@@ -6,6 +6,7 @@ import { createEnvironment } from './environment.js';
 import { axialToWorld, createWorld } from './world.js';
 import { createSimulation } from './simulation.js';
 import { createAudioController } from './audio.js';
+import { createResidents, moodColor, moodText, NEED_KEYS, NEED_LABELS } from './citizens.js';
 
 const stageEl = document.getElementById('stage');
 const canvasEl = document.getElementById('webgl-canvas');
@@ -112,6 +113,18 @@ let showLog = false;
 
 const sim = createSimulation(scene, world, appendCityLog);
 const audio = createAudioController();
+let dailyRevenue = 0;
+const residents = createResidents(scene, world, {
+  onSpend(amount) {
+    dailyRevenue += amount;
+  },
+  onEvent(evt) {
+    handleCityEvent(evt);
+  },
+  onSelect(c) {
+    selectCitizen(c);
+  }
+});
 let currentNarration = null;
 renderer.shadowMap.needsUpdate = true;
 
@@ -205,7 +218,7 @@ function renderLogList() {
       <li class="log-entry">
         <span class="log-time">${entry.time}</span>
         <span class="log-badge">${entry.flowId}</span>
-        <span>${entry.role} 帶著「${entry.resource}」：${entry.fromName} → ${entry.toName}</span>
+        ${entry.text ? `<span>${entry.text}</span>` : `<span>${entry.role} 帶著「${entry.resource}」：${entry.fromName} → ${entry.toName}</span>`}
       </li>
     `
     )
@@ -349,6 +362,7 @@ function closeDetailDrawer() {
 function selectIsland(id) {
   const isl = islandMap.get(id);
   if (!isl) return;
+  closeCitizenCard();
   selectedIslandId = id;
   selectedFlowId = null;
   isAerial = false;
@@ -414,6 +428,7 @@ function selectIsland(id) {
 function selectFlow(flowId) {
   const flow = flowMap.get(flowId);
   if (!flow) return;
+  closeCitizenCard();
   selectedFlowId = flowId;
   selectedIslandId = null;
   isAerial = false;
@@ -474,6 +489,7 @@ function selectFlow(flowId) {
 }
 
 function resetOverview() {
+  closeCitizenCard();
   isAerial = false;
   btnAerial.classList.remove('active');
   closeDetailDrawer();
@@ -524,15 +540,13 @@ document.querySelectorAll('[data-style-mode]').forEach((btn) => {
     env.setStyleMode(mode);
     world.setStyleMode(mode);
     sim.setStyleMode(mode);
+    residents.setStyleMode(mode);
   });
 });
 
 document.querySelectorAll('[data-time]').forEach((btn) => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('[data-time]').forEach((b) => b.classList.remove('active'));
-    btn.classList.add('active');
-    document.body.dataset.theme = btn.dataset.time;
-    env.setTimePreset(btn.dataset.time);
+    setClockToPreset(btn.dataset.time);
   });
 });
 
@@ -544,6 +558,8 @@ btnLabels.addEventListener('click', () => {
 btnCouriers.addEventListener('click', () => {
   const on = btnCouriers.classList.toggle('active');
   sim.setShowCouriers(on);
+  residents.setVisible(on);
+  if (!on) closeCitizenCard();
 });
 
 btnFlows.addEventListener('click', () => {
@@ -656,7 +672,7 @@ canvasEl.addEventListener('pointerdown', (e) => {
 
 canvasEl.addEventListener('pointermove', (e) => {
   if (e.buttons !== 0) return;
-  const hitId = raycastIsland(e.clientX, e.clientY);
+  const hitId = raycastCitizen(e.clientX, e.clientY) || raycastIsland(e.clientX, e.clientY);
   canvasEl.style.cursor = hitId ? 'pointer' : 'grab';
 });
 
@@ -664,6 +680,12 @@ canvasEl.addEventListener('pointerup', (e) => {
   if (e.button !== 0) return;
   const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
   if (dist > 6) return;
+
+  const citizen = raycastCitizen(e.clientX, e.clientY);
+  if (citizen) {
+    selectCitizen(citizen);
+    return;
+  }
 
   const hitId = raycastIsland(e.clientX, e.clientY);
   if (hitId) {
@@ -675,18 +697,225 @@ canvasEl.addEventListener('pointerup', (e) => {
 
 renderSidebar();
 
+// ================= SIMS-STYLE CITY LIFE (模擬市民城市生活系統) =================
+const GAME_MIN_PER_SEC = 2;
+const PRESET_HOURS = { dawn: 6, day: 12, dusk: 18, night: 21 };
+let gameMinutes = 9 * 60;
+let dayCount = 1;
+let currentPresetKey = 'day';
+let timeScale = 1;
+let population = 225184;
+let popAcc = 0;
+let selectedCitizen = null;
+const followLast = new THREE.Vector3();
+const _followDelta = new THREE.Vector3();
+
+const simDayEl = document.getElementById('sim-day');
+const simTimeEl = document.getElementById('sim-time');
+const statPopEl = document.getElementById('stat-pop');
+const statHappyEl = document.getElementById('stat-happy');
+const statMoneyEl = document.getElementById('stat-money');
+const toastEl = document.getElementById('sim-toast');
+const citizenCardEl = document.getElementById('citizen-card');
+const citizenNameEl = document.getElementById('citizen-name');
+const citizenJobEl = document.getElementById('citizen-job');
+const citizenTraitsEl = document.getElementById('citizen-traits');
+const citizenActionEl = document.getElementById('citizen-action');
+const citizenNeedsEl = document.getElementById('citizen-needs');
+const citizenFootEl = document.getElementById('citizen-foot');
+const citizenPlumbobEl = document.getElementById('citizen-plumbob');
+let toastTimer = null;
+
+function pad2(n) {
+  return String(n).padStart(2, '0');
+}
+
+function formatClock() {
+  const h = Math.floor(gameMinutes / 60) % 24;
+  const m = Math.floor(gameMinutes % 60);
+  return `${pad2(h)}:${pad2(m)}`;
+}
+
+function presetForHour(h) {
+  if (h >= 5 && h < 8) return 'dawn';
+  if (h >= 8 && h < 17) return 'day';
+  if (h >= 17 && h < 19.5) return 'dusk';
+  return 'night';
+}
+
+function applyTimePreset(key, force = false) {
+  if (!force && key === currentPresetKey) return;
+  currentPresetKey = key;
+  document.querySelectorAll('[data-time]').forEach((b) => b.classList.toggle('active', b.dataset.time === key));
+  document.body.dataset.theme = key;
+  env.setTimePreset(key);
+}
+
+function setClockToPreset(key) {
+  gameMinutes = PRESET_HOURS[key] * 60;
+  applyTimePreset(key, true);
+  updateSimHud();
+}
+
+function advanceClock(dt) {
+  if (dt <= 0) return;
+  gameMinutes += dt * GAME_MIN_PER_SEC;
+  if (gameMinutes >= 1440) {
+    gameMinutes -= 1440;
+    const yesterday = dailyRevenue;
+    dayCount++;
+    dailyRevenue = 0;
+    residents.resetDailySpend();
+    showToast(`🌅 第 ${dayCount} 天開始了！昨日城市營收 NT$${Math.round(yesterday).toLocaleString()}`);
+  }
+  applyTimePreset(presetForHour(gameMinutes / 60));
+  popAcc += dt * 0.7;
+  while (popAcc >= 1) {
+    popAcc -= 1;
+    population += Math.random() < 0.64 ? 1 : -1;
+  }
+}
+
+function updateSimHud() {
+  simDayEl.textContent = `第 ${dayCount} 天`;
+  simTimeEl.textContent = formatClock();
+  statPopEl.textContent = population.toLocaleString();
+  statHappyEl.textContent = `${Math.round(residents.getAverageMood())}%`;
+  statMoneyEl.textContent = `NT$${Math.round(dailyRevenue).toLocaleString()}`;
+}
+
+function showToast(text) {
+  toastEl.textContent = text;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 4200);
+}
+
+function handleCityEvent(evt) {
+  if (evt.money) dailyRevenue += evt.money;
+  const suffix = evt.money ? `（營收 +NT$${evt.money.toLocaleString()}）` : '';
+  showToast(`${evt.text}${suffix}`);
+  appendCityLog({ time: formatClock(), flowId: 'NEWS', text: evt.text });
+}
+
+function raycastCitizen(clientX, clientY) {
+  if (!residents.isVisible()) return null;
+  const rect = canvasEl.getBoundingClientRect();
+  pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(residents.hitMeshes, false);
+  return hits.length > 0 ? residents.citizens[hits[0].object.userData.citizenIndex] : null;
+}
+
+function selectCitizen(c) {
+  if (selectedIslandId || selectedFlowId) closeDetailDrawer();
+  selectedCitizen = c;
+  isAerial = false;
+  btnAerial.classList.remove('active');
+  followLast.copy(c.pos);
+  flyCameraTo(
+    new THREE.Vector3(c.pos.x + 2.0, c.pos.y + 2.4, c.pos.z + 2.8),
+    new THREE.Vector3(c.pos.x, c.pos.y + 0.45, c.pos.z)
+  );
+  citizenNeedsEl.innerHTML = '';
+  citizenCardEl.classList.remove('hidden');
+  citizenCardEl.inert = false;
+  renderCitizenCard();
+}
+
+function closeCitizenCard() {
+  selectedCitizen = null;
+  citizenCardEl.classList.add('hidden');
+  citizenCardEl.inert = true;
+}
+
+function needColor(v) {
+  return v >= 60 ? '#3ddc4a' : v >= 30 ? '#f5c542' : '#ef4444';
+}
+
+function renderCitizenCard() {
+  const c = selectedCitizen;
+  if (!c) return;
+  const mood = residents.getMood(c);
+  const isFuture = document.body.dataset.style === 'future';
+
+  citizenNameEl.textContent = c.name;
+  citizenJobEl.textContent = `${c.job} · ${c.island.name}`;
+  citizenTraitsEl.innerHTML = c.traits.map((t) => `<span class="citizen-trait">${t}</span>`).join('');
+  citizenActionEl.textContent =
+    c.state === 'act' && c.act
+      ? `正在：${c.act.e} ${c.act.t}`
+      : isFuture
+        ? '🛸 駕駛懸浮艇前往下一站…'
+        : '🚶 散步前往下一站…';
+  citizenPlumbobEl.style.background = moodColor(mood);
+
+  if (citizenNeedsEl.childElementCount === 0) {
+    citizenNeedsEl.innerHTML = NEED_KEYS.map(
+      (k) => `
+      <div class="need-row">
+        <span>${NEED_LABELS[k]}</span>
+        <div class="need-track"><div class="need-fill" data-need="${k}"></div></div>
+      </div>`
+    ).join('');
+  }
+  citizenNeedsEl.querySelectorAll('.need-fill').forEach((fill) => {
+    const v = c.needs[fill.dataset.need];
+    fill.style.width = `${Math.round(v)}%`;
+    fill.style.background = needColor(v);
+  });
+
+  citizenFootEl.textContent = `${moodText(mood)}（${Math.round(mood)}%）· 今日花費 NT$${c.spentToday.toLocaleString()}`;
+}
+
+document.querySelectorAll('.speed-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    timeScale = Number(btn.dataset.speed) || 1;
+    document.querySelectorAll('.speed-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    if (isPaused) btnPause.click();
+  });
+});
+
+document.getElementById('btn-close-citizen').addEventListener('click', closeCitizenCard);
+document.getElementById('btn-random-citizen').addEventListener('click', () => {
+  if (!residents.isVisible()) btnCouriers.click();
+  const pool = residents.citizens;
+  if (!pool.length) return;
+  const activePool = pool.filter((c) => c.state === 'act' && c !== selectedCitizen);
+  const target = (activePool.length ? activePool : pool)[Math.floor(Math.random() * (activePool.length || pool.length))];
+  selectCitizen(target);
+});
+
 const clock = new THREE.Clock();
 let simElapsed = 0;
+let hudTimer = 0;
 
 function animate() {
   requestAnimationFrame(animate);
   const rawDt = Math.min(clock.getDelta(), 0.05);
-  const simDt = isPaused ? 0 : rawDt;
+  const simDt = isPaused ? 0 : rawDt * timeScale;
   simElapsed += simDt;
+
+  advanceClock(simDt);
+  const hour = gameMinutes / 60;
 
   env.update(rawDt, simDt, simElapsed);
   world.update(simDt, simElapsed);
   sim.update(simDt, simElapsed);
+  residents.update(simDt, simElapsed, hour);
+
+  // Camera follows the selected resident (keeps the user's orbit angle)
+  if (selectedCitizen) {
+    _followDelta.subVectors(selectedCitizen.pos, followLast);
+    camera.position.add(_followDelta);
+    controls.target.add(_followDelta);
+    if (camGoalPos && camGoalTarget) {
+      camGoalPos.add(_followDelta);
+      camGoalTarget.add(_followDelta);
+    }
+    followLast.copy(selectedCitizen.pos);
+  }
 
   if (camGoalPos && camGoalTarget) {
     const lerpAlpha = 1 - Math.exp(-rawDt * 5.2);
@@ -706,6 +935,17 @@ function animate() {
   if (showLabels) {
     labelRenderer.render(scene, camera);
   }
+
+  hudTimer -= rawDt;
+  if (hudTimer <= 0) {
+    hudTimer = 0.25;
+    updateSimHud();
+    if (selectedCitizen) renderCitizenCard();
+  }
 }
 
+updateSimHud();
 animate();
+setTimeout(() => {
+  showToast('👋 歡迎來到半線城！點擊頭頂有菱形水晶的市民，看看他們的心情與需求');
+}, 1500);

@@ -215,33 +215,7 @@ export function createSimulation(scene, world, onLog) {
     spawnCourierPair(flow, walkCurve, skyCurve, idx * 0.11, neonCol);
   });
 
-  IDLE_SHOPPERS.forEach((cfg, idx) => {
-    const center = world.islandCenters.get(cfg.islandId);
-    if (!center) return;
-
-    const walker = createCartoonCharacter({
-      hatType: cfg.hatType,
-      shirtColor: cfg.shirtColor,
-      hatColor: cfg.hatColor,
-      scale: 0.95
-    });
-    walker.group.position.set(center.x + cfg.offset[0], cfg.offset[1], center.z + cfg.offset[2]);
-    walker.group.rotation.y = cfg.rotY;
-    walkerGroup.add(walker.group);
-
-    // Parked Hovering Aero-Pod with seated cyber-visor citizen for Future Mode!
-    const hoverPod = createFlyingCar({
-      accentColor: NEON_ACCENTS[idx % NEON_ACCENTS.length],
-      shirtColor: cfg.shirtColor,
-      isCompactPod: true,
-      scale: 0.88
-    });
-    hoverPod.group.position.set(center.x + cfg.offset[0], cfg.offset[1], center.z + cfg.offset[2]);
-    hoverPod.group.rotation.y = cfg.rotY;
-    aeroCarGroup.add(hoverPod.group);
-
-    idleCitizens.push({ walker, hoverPod, phase: idx * 0.37 });
-  });
+  // Static idle shoppers were replaced by autonomous Sims-style residents (see citizens.js)
 
   function spawnCourierPair(flow, walkCurve, skyCurve, initialProgress, neonCol) {
     const style = SHOPPER_STYLES[flow.id] || {};

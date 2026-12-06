@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./ui.css" />
+  <link rel="stylesheet" href="./ui.css?v=4" />
   <script type="importmap">
     {
       "imports": {
@@ -98,12 +98,48 @@
         </div>
       </header>
 
-      <!-- Top-right Quick Actions -->
+      <!-- Top-right Quick Actions + Sims-style City HUD -->
       <div class="hud-top-right">
         <button class="quick-btn" id="btn-overview" title="回到全景視角 (Esc)">
           <span>↗</span><span>全景</span>
         </button>
+
+        <div class="sim-hud" id="sim-hud">
+          <div class="sim-clock">
+            <span class="sim-day" id="sim-day">第 1 天</span>
+            <span class="sim-time" id="sim-time">09:00</span>
+          </div>
+          <div class="sim-speed" role="group" aria-label="模擬速度">
+            <button type="button" class="speed-btn active" data-speed="1" title="正常速度">▶</button>
+            <button type="button" class="speed-btn" data-speed="2" title="快轉 ×2">▶▶</button>
+            <button type="button" class="speed-btn" data-speed="4" title="極速 ×4">▶▶▶</button>
+          </div>
+          <div class="sim-stat" title="彰化市人口"><span>👥 人口</span><b id="stat-pop">225,184</b></div>
+          <div class="sim-stat" title="市民平均幸福度"><span>😊 幸福度</span><b id="stat-happy">--%</b></div>
+          <div class="sim-stat" title="今日城市營收"><span>💰 今日營收</span><b id="stat-money">NT$0</b></div>
+          <button type="button" class="random-sim-btn" id="btn-random-citizen" title="隨機跟拍一位市民觀察他的日常">
+            💎 隨機跟拍市民
+          </button>
+        </div>
+
+        <article id="citizen-card" class="citizen-card hidden" aria-live="polite" inert>
+          <div class="citizen-head">
+            <span class="citizen-plumbob" id="citizen-plumbob"></span>
+            <div>
+              <div class="citizen-name" id="citizen-name">市民</div>
+              <div class="citizen-job" id="citizen-job"></div>
+            </div>
+            <button class="close-btn" id="btn-close-citizen" aria-label="關閉市民資料">✕</button>
+          </div>
+          <div class="citizen-traits" id="citizen-traits"></div>
+          <div class="citizen-action" id="citizen-action"></div>
+          <div class="citizen-needs" id="citizen-needs"></div>
+          <div class="citizen-foot" id="citizen-foot"></div>
+        </article>
       </div>
+
+      <!-- Sims-style City Event Toast -->
+      <div id="sim-toast" class="sim-toast" role="status" aria-live="polite"></div>
 
       <!-- Left Floating Detail Drawer -->
       <article id="detail-card" class="detail-card hidden" aria-live="polite" inert>
@@ -186,6 +222,6 @@
     </aside>
   </div>
 
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./app.js?v=4"></script>
 </body>
 </html>
